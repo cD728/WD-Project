@@ -1,0 +1,16 @@
+.playfield {
+    display: inline-block;
+    border: 1px solid black;
+
+    .row {
+        display: flex;
+
+        .cell {
+            width: 1em;
+            height: 1em;
+            border: 1px solid black;
+
+            background-color: var(--color, grey);
+        }
+    }
+}

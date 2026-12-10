@@ -1,9 +1,7 @@
 const { app, BrowserWindow } = require('electron')
 const path = require('path')
 
-async function main() {
-	await app.whenReady()
-
+function createWindow() {
 	let window = new BrowserWindow({ 
 		webPreferences: { preload: path.join(__dirname, 'window/renderer.js'), contextIsolation: false },
 		width: 1000, height: 700,
@@ -15,8 +13,21 @@ async function main() {
 		}
 	})
 
-	window.on('closed', () => app.quit())
 	window.loadFile('window/index.html')
 }
 
-main()
+app.whenReady().then(() => {
+  createWindow()
+
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) {
+      createWindow()
+    }
+  })
+})
+
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') {
+    app.quit()
+  }
+})
