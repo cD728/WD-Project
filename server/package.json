@@ -1,0 +1,26 @@
+{
+  "name": "server",
+  "version": "1.0.0",
+  "description": "",
+  "main": "server.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "debug": "node --watch server.js",
+    "release": "node server.js "
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.28.0",
+      "onFail": "download"
+    }
+  },
+  "packageManager": "pnpm@12.28.0",
+  "type": "commonjs",
+  "dependencies": {
+    "mongodb": "^7.10.0"
+  }
+}
