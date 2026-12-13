@@ -148,8 +148,7 @@ class Piece {
             "positions": [
                 [
                     [0, 1, 1, 0],
-                    [0, 1, 1, 0],
-                    [0, 0, 0, 0]
+                    [0, 1, 1, 0]
                 ]
             ]
         },
@@ -351,7 +350,6 @@ class Tetris extends Board {
 
     #renderLoop() {
         if (performance.now() >= this.#drop_timer + this.#drop_delta) {
-            this.#drop_timer = performance.now()
             this.moveDown()
         }
 
@@ -386,6 +384,8 @@ class Tetris extends Board {
     }
 
     destroy() {
+        // note doesnt work like this
+        // needs to be removed with removeEventListener with the function used
         document.addEventListener("keydown", undefined)
 
         clearInterval(this.#interval_id)
@@ -509,12 +509,8 @@ class Tetris extends Board {
         }
     }
 
-    moveDown(is_drop_timer) {
-        is_drop_timer ||= false
-
-        if (!is_drop_timer) {
-            this.#drop_timer = performance.now()
-        }
+    moveDown() {
+        this.#drop_timer = performance.now()
 
         this.#deletePiece(this.#active_piece.current_positions)
 
@@ -549,6 +545,7 @@ class Tetris extends Board {
             for (const block of this.playfield[row]) {
                 if (block.block === "Empty" || block.block === "Ghost") {
                     filled_row = false
+                    break
                 }
             }
 
@@ -565,9 +562,6 @@ class Tetris extends Board {
 
         for (const row_index of rows_filled) {
             this.playfield.splice(row_index, 1)
-        }
-
-        for (const _ in rows_filled) {
             this.playfield.unshift(empty_row.slice())
         }
     }
