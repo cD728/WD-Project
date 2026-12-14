@@ -554,15 +554,16 @@ class Tetris extends Board {
             }
         }
 
-        let empty_row = []
-
-        for (let i = 0; i < Board.COLUMN_SIZE; i++) {
-            empty_row.push(new Cell())
-        }
-
         for (const row_index of rows_filled) {
             this.playfield.splice(row_index, 1)
-            this.playfield.unshift(empty_row.slice())
+
+            let empty_row = []
+
+            for (let i = 0; i < Board.COLUMN_SIZE; i++) {
+                empty_row.push(new Cell())
+            }
+
+            this.playfield.unshift(empty_row)
         }
     }
 }

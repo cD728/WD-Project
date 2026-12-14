@@ -1,8 +1,8 @@
 document.addEventListener('DOMContentLoaded', async () => {
     let router = new Router("#app")
-    router.addRoute("login", "login.html")
+    router.addRoute("login", "login.html", login_load)
     router.addRoute("main_menu", "main_menu.html")
     router.addRoute("solo", "solo.html", solo_load, solo_unload)
 
-    router.goToRoute("solo")
+    router.goToRoute("login")
 })
