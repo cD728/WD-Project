@@ -37,7 +37,6 @@ function login_load() {
         if (login_type === "login") {
             if (response_json.status_code === 200) {
                 localStorage.setItem("user_token", response_json.user_token)
-                console.log(router)
                 router.goToRoute("main_menu")
             } else {
                 write_login_log(login_error, response_json.message, "error")

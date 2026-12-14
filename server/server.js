@@ -198,56 +198,66 @@ const router = {
 }
 
 const server = http.createServer((request, response) => {
-    const url = new URL(request.url, "http://" + request.headers.host)
-    const path = url.pathname.endsWith("/") ? url.pathname : url.pathname + "/"
+    try {
+        const url = new URL(request.url, "http://" + request.headers.host)
+        const path = url.pathname.endsWith("/") ? url.pathname : url.pathname + "/"
 
-    const get_route = router[path]
+        const get_route = router[path]
 
-    if (get_route !== undefined) {
-        if (get_route.method === undefined || get_route.method === request.method) {
-            if (request.method === "POST") {
-                let body = ''
+        if (get_route !== undefined) {
+            if (get_route.method === undefined || get_route.method === request.method) {
+                if (request.method === "POST") {
+                    let body = ''
 
-                request.on('data', function(data) {
-                    body += data
-                })
+                    request.on('data', function(data) {
+                        body += data
+                    })
 
-                request.on('end', function() {
-                    let body_parsed = undefined
+                    request.on('end', function() {
+                        let body_parsed = undefined
 
-                    try {
-                        body_parsed = JSON.parse(body)
-                    } catch (error) {
-                        if (error instanceof SyntaxError) {
-                            response.writeHead(200, {'Content-Type': 'application/json'})
-                                    .end(JSON.stringify({
-                                        "message": "Invalid JSON body",
-                                        "status_code": 400
-                            }))
-                        } else {
-                            throw error
+                        try {
+                            body_parsed = JSON.parse(body)
+                        } catch (error) {
+                            if (error instanceof SyntaxError) {
+                                response.writeHead(200, {'Content-Type': 'application/json'})
+                                        .end(JSON.stringify({
+                                            "message": "Invalid JSON body",
+                                            "status_code": 400
+                                }))
+                            } else {
+                                throw error
+                            }
                         }
-                    }
 
-                    if (body_parsed !== undefined) {
-                        get_route.function(request, response, url, request.method, body_parsed)
-                    }
-                })
+                        if (body_parsed !== undefined) {
+                            get_route.function(request, response, url, request.method, body_parsed)
+                        }
+                    })
+                } else {
+                    get_route.function(request, response, url, request.method)
+                }
             } else {
-                get_route.function(request, response, url, request.method)
+                response.writeHead(200, {'Content-Type': 'application/json'})
+                        .end(JSON.stringify({
+                            "message": "Method not supported for this endpoint",
+                            "status_code": 405
+                }))
             }
         } else {
             response.writeHead(200, {'Content-Type': 'application/json'})
                     .end(JSON.stringify({
-                        "message": "Method not supported for this endpoint",
-                        "status_code": 405
+                        "message": "Endpoint doesn't exist",
+                        "status_code": 404
             }))
         }
-    } else {
+    } catch (error) {
+        console.error(error)
+
         response.writeHead(200, {'Content-Type': 'application/json'})
                 .end(JSON.stringify({
-                    "message": "Endpoint doesn't exist",
-                    "status_code": 404
+                    "message": "An unexpected error ocurred",
+                    "status_code": 500
         }))
     }
 })

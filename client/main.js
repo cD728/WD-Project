@@ -1,8 +1,10 @@
 const { app, BrowserWindow } = require('electron')
 const path = require('path')
 
+let window = undefined
+
 function createWindow() {
-    let window = new BrowserWindow({
+    window = new BrowserWindow({
         webPreferences: {
             preload: path.join(__dirname, 'window/renderer.js'),
             contextIsolation: true
@@ -16,7 +18,6 @@ function createWindow() {
         // }
     })
 
-    console.log("asd: " + app.getPath("userData"))
     window.loadFile('window/index.html')
 }
 
