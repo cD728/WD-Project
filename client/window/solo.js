@@ -18,6 +18,29 @@ function shuffle(array, random) {
     }
 }
 
+const JLSTZ_KICKS = {
+    "0>1": [[0, 0], [-1, 0], [-1, 1], [0, -2], [-1, -2]],
+    "1>0": [[0, 0], [1, 0], [1, -1], [0, 2], [1, 2]],
+    "1>2": [[0, 0], [1, 0], [1, -1], [0, 2], [1, 2]],
+    "2>1": [[0, 0], [-1, 0], [-1, 1], [0, -2], [-1, -2]],
+    "2>3": [[0, 0], [1, 0], [1, 1], [0, -2], [1, -2]],
+    "3>2": [[0, 0], [-1, 0], [-1, -1], [0, 2], [-1, 2]],
+    "3>0": [[0, 0], [-1, 0], [-1, -1], [0, 2], [-1, 2]],
+    "0>3": [[0, 0], [1, 0], [1, 1], [0, -2], [1, -2]],
+};
+
+const I_KICKS = {
+    "0>1": [[0, 0], [-2, 0], [1, 0], [-2, -1], [1, 2]],
+    "1>0": [[0, 0], [2, 0], [-1, 0], [2, 1], [-1, -2]],
+    "1>2": [[0, 0], [-1, 0], [2, 0], [-1, 2], [2, -1]],
+    "2>1": [[0, 0], [1, 0], [-2, 0], [1, -2], [-2, 1]],
+    "2>3": [[0, 0], [2, 0], [-1, 0], [2, 1], [-1, -2]],
+    "3>2": [[0, 0], [-2, 0], [1, 0], [-2, -1], [1, 2]],
+    "3>0": [[0, 0], [1, 0], [-2, 0], [1, -2], [-2, 1]],
+    "0>3": [[0, 0], [-1, 0], [2, 0], [-1, 2], [2, -1]],
+};
+
+
 class Cell {
     #BLOCKS = {
         "Empty": {
@@ -461,10 +484,32 @@ class Tetris extends Board {
             this.#active_piece.rotation_index = piece_positions_length - 1
         }
 
-        if (!this.#placePiece(true)) {
-            this.#active_piece.rotation_index = temp
-            this.#placePiece()
+        const key = `${temp}>${this.#active_piece.rotation_index}`;
+        let kicks;
+
+        if (this.#active_piece.piece.piece === "I") {
+            kicks = I_KICKS[key];
+        } else if (this.#active_piece.piece.piece === "O") {
+            kicks = [[0, 0]];
+        } else {
+            kicks = JLSTZ_KICKS[key];
         }
+
+        for (const [x, y] of kicks) {
+            this.#active_piece.top_left_position[0] -= y;
+            this.#active_piece.top_left_position[1] += x;
+        
+            if (this.#placePiece(true)) {
+                return;
+            }
+        
+            // This kick failed; restore the position before testing the next.
+            this.#active_piece.top_left_position[0] += y;
+            this.#active_piece.top_left_position[1] -= x;
+        }
+
+        this.#active_piece.rotation_index = temp;
+        this.#placePiece();
     }
 
     rotatePieceRight() {
@@ -479,10 +524,32 @@ class Tetris extends Board {
             this.#active_piece.rotation_index = 0
         }
 
-        if (!this.#placePiece(true)) {
-            this.#active_piece.rotation_index = temp
-            this.#placePiece()
+        const key = `${temp}>${this.#active_piece.rotation_index}`;
+        let kicks;
+
+        if (this.#active_piece.piece.piece === "I") {
+            kicks = I_KICKS[key];
+        } else if (this.#active_piece.piece.piece === "O") {
+            kicks = [[0, 0]];
+        } else {
+            kicks = JLSTZ_KICKS[key];
         }
+
+        for (const [x, y] of kicks) {
+            this.#active_piece.top_left_position[0] -= y;
+            this.#active_piece.top_left_position[1] += x;
+        
+            if (this.#placePiece(true)) {
+                return;
+            }
+        
+            // This kick failed; restore the position before testing the next.
+            this.#active_piece.top_left_position[0] += y;
+            this.#active_piece.top_left_position[1] -= x;
+        }
+
+        this.#active_piece.rotation_index = temp;
+        this.#placePiece();
     }
 
     moveLeft() {
