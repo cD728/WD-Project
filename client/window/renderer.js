@@ -4,5 +4,5 @@ document.addEventListener('DOMContentLoaded', async () => {
     router.addRoute("main_menu", "main_menu.html")
     router.addRoute("solo", "solo.html", solo_load, solo_unload)
 
-    router.goToRoute("login")
+    router.goToRoute("solo")
 })
