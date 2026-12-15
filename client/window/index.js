@@ -56,6 +56,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     page = new Page("body")
     page.addPage("login", "div.login")
     page.addPage("main_menu", "div.main_menu", main_menu_load)
+    page.addPage("settings", "div.settings", settings_load, settings_unload)
+    page.addPage("solo", "div.solo", solo_load, solo_unload)
+
     page.addPage("tetris", "div.tetris", tetris_load, tetris_unload)
 
     if (localStorage.getItem("user_token") !== null) {

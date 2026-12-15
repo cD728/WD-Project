@@ -1,11 +1,5 @@
 const MAIN_MENU_SELECTOR = "div.main_menu"
 
-let user_button = undefined
-
-function main_menu_solo_button_click() {
-    page.showPage("solo")
-}
-
 async function main_menu_load() {
     response_json = await electron.fetch("/api/me", {
         method: "GET",
@@ -52,7 +46,13 @@ function main() {
     user_button = document.querySelector(`${MAIN_MENU_SELECTOR} button#user`)
     let setting_button = document.querySelector(`${MAIN_MENU_SELECTOR} button#settings`)
 
-    solo_button.addEventListener("click", main_menu_solo_button_click)
+    solo_button.addEventListener("click", () => {
+        page.showPage("solo")
+    })
+
+    setting_button.addEventListener("click", () => {
+        page.showPage("settings")
+    })
 }
 
 document.addEventListener("DOMContentLoaded", main)

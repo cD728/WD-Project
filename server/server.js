@@ -12,6 +12,9 @@ const DEFAULT_USER_SETTINGS = {
     fullscreen: false,
     theme: "dark"
 }
+
+http.WebSocket
+
 // https://stackoverflow.com/questions/79887822/argon2-hash-verify-using-nodecrypto-module-functions
 
 const ARGON_ALGORITHM = 'argon2id'
@@ -253,6 +256,33 @@ async function handleMe(request, response, _, _, _) {
     }))
 }
 
+async function handleMeSettings(request, response, url, method, data) {
+    const user_token = request.headers.authorization
+
+    const token_data = verifyUserToken(user_token)
+
+    if (token_data === undefined) {
+        response.writeHead(200, {'Content-Type': 'application/json'})
+            .end(JSON.stringify({
+                "message": "Invalid token",
+                "status_code": 401
+        }))
+
+        return
+    }
+
+    const {volume, fullscreen, theme} = data
+
+    const users_collection = client.db(DATABASE).collection("users")
+    const result = await users_collection.updateOne({ _id: new mongodb.ObjectId(token_data.user_id) }, { $set: { settings: { volume, fullscreen, theme }}})
+
+    response.writeHead(200, {'Content-Type': 'application/json'})
+            .end(JSON.stringify({
+                status_code: 200,
+                refresh_token: createUserToken(token_data.user_id),
+    }))
+}
+
 const router = {
     "/api/login/": {
         "method": "POST",
@@ -265,6 +295,10 @@ const router = {
     "/api/me/": {
         "method": "GET",
         "function": handleMe,
+    },
+    "/api/me/settings/": {
+        "method": "POST",
+        "function": handleMeSettings,
     }
 }
 
