@@ -1,7 +1,6 @@
 const MAIN_MENU_SELECTOR = "div.main_menu"
 
-let username = undefined
-let user_token = undefined
+let user_button = undefined
 
 function main_menu_solo_button_click() {
     page.showPage("solo")
@@ -34,7 +33,7 @@ async function main_menu_load() {
     }
 
     if (response_json.status_code === 200) {
-        username = response_json.username
+        user_button.textContent = response_json.username
         localStorage.setItem("settings", JSON.stringify(response_json.settings))
         localStorage.setItem("user_token", response_json.refresh_token)
     } else {
@@ -50,7 +49,7 @@ function main() {
     let versus_button = document.querySelector(`${MAIN_MENU_SELECTOR} button#versus`)
     let rankings_button = document.querySelector(`${MAIN_MENU_SELECTOR} button#rankings`)
 
-    let user_button = document.querySelector(`${MAIN_MENU_SELECTOR} button#user`)
+    user_button = document.querySelector(`${MAIN_MENU_SELECTOR} button#user`)
     let setting_button = document.querySelector(`${MAIN_MENU_SELECTOR} button#settings`)
 
     solo_button.addEventListener("click", main_menu_solo_button_click)

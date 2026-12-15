@@ -9,7 +9,7 @@ const DATABASE = process.env.DB || "WDTetris"
 
 const DEFAULT_USER_SETTINGS = {
     volume: 50.0,
-    display: "maximazed",
+    fullscreen: false,
     theme: "dark"
 }
 // https://stackoverflow.com/questions/79887822/argon2-hash-verify-using-nodecrypto-module-functions
@@ -120,7 +120,7 @@ async function handleLogin(_, response, _, _, data) {
     }, {
         $project: {
             username: 1, password: 1
-        }}]).toArray())[0]
+    }}]).toArray())[0]
 
     if (user_info === undefined) {
         response.writeHead(200, {'Content-Type': 'application/json'})
@@ -234,6 +234,16 @@ async function handleMe(request, response, _, _, _) {
             password: 0, _id: 0
         }
     }]).toArray())[0]
+
+    if (result === undefined) {
+        response.writeHead(200, {'Content-Type': 'application/json'})
+                .end(JSON.stringify({
+                    message: "User doesn't exist",
+                    status_code: 401
+        }))
+
+        return
+    }
 
     response.writeHead(200, {'Content-Type': 'application/json'})
             .end(JSON.stringify({
