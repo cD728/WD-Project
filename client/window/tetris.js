@@ -637,10 +637,10 @@ class Tetris extends Board {
 
 let tetris = undefined
 
-function solo_load() {
+function tetris_load() {
     tetris = new Tetris(document.querySelector(".playfield"), 123)
 }
 
-function solo_unload() {
+function tetris_unload() {
     tetris.destroy()
 }

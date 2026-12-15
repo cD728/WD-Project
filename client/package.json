@@ -5,7 +5,8 @@
   "description": "",
   "main": "main.js",
   "scripts": {
-    "start": "pnpm electron main.js"
+    "debug": "pnpm electron .",
+    "start": "SERVER=web-dev-grupo15.dei.uc.pt:3000 pnpm electron ."
   },
   "keywords": [],
   "author": "",
@@ -19,7 +20,7 @@
   },
   "packageManager": "pnpm@12.28.0",
   "type": "commonjs",
-  "dependencies": {
-    "electron": "^45.6.2"
+  "devDependencies": {
+    "electron": "^45.7.0"
   }
 }

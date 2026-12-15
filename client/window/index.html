@@ -6,14 +6,44 @@
         <meta name="description" content="">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        <script type="text/javascript" src="main.js"></script>
-        <script type="text/javascript" src="router.js"></script>
+        <script type="text/javascript" src="index.js"></script>
         <script type="text/javascript" src="login.js"></script>
         <script type="text/javascript" src="main_menu.js"></script>
-        <script type="text/javascript" src="solo.js"></script>
+        <script type="text/javascript" src="tetris.js"></script>
     </head>
     <body>
-        <main id="app">
-        </main>
+        <div class="login" style="display: none">
+            <h1>login</h1>
+            <form>
+                <input type="text" id="username" minlength="1" required>
+                <input type="password" id="password" minlength="8" required>
+                <button id="login">Login</button>
+                <button id="register">Register</button>
+            </form>
+            <div id="login_log"></div>
+        </div>
+
+        <div class="main_menu" style="display: none">
+            <div class="top-section">
+                <h1>WDTetris</h1>
+                <button id="close"></button>
+            </div>
+            <div class="middle-section">
+                <button id="solo">Solo</button>
+                <button id="versus">Versus</button>
+                <button id="rankings">Rankings</button>
+            </div>
+            <div class="bottom-section">
+                <button id="user"><span></span>Username</button>
+                <button id="settings"><span></span></button>
+            </div>
+        </div>
+
+        <div class="tetris" style="display: none">
+            <link rel="stylesheet" href="tetris.css" type="text/css" media="screen" />
+            <a href="#main_menu">meow</a>
+
+            <div class="playfield"></div>
+        </div>
     </body>
 </html>

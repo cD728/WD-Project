@@ -1,7 +1,25 @@
-const { app, BrowserWindow } = require('electron')
+const { app, BrowserWindow, net, ipcMain } = require('electron')
 const path = require('path')
 
+const SERVER = process.env.SERVER || "http://localhost:3000"
+
 let window = undefined
+
+async function fetch(_, path, options) {
+    let result = undefined
+
+    try {
+        result = await net.fetch(SERVER + path, options)
+    } catch {
+        return
+    }
+
+    if (!result.ok) {
+        return
+    }
+
+    return await result.json()
+}
 
 function createWindow() {
     window = new BrowserWindow({
@@ -22,17 +40,18 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
-  createWindow()
+    ipcMain.handle('fetch', fetch)
+    createWindow()
 
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) {
-      createWindow()
-    }
-  })
+    app.on('activate', () => {
+        if (BrowserWindow.getAllWindows().length === 0) {
+            createWindow()
+        }
+    })
 })
 
 app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') {
-    app.quit()
-  }
+    if (process.platform !== 'darwin') {
+        app.quit()
+    }
 })

@@ -7,6 +7,11 @@ const HOST = process.env.HOST || "127.0.0.1"
 const PORT = process.env.PORT || 3000
 const DATABASE = process.env.DB || "WDTetris"
 
+const DEFAULT_USER_SETTINGS = {
+    volume: 50.0,
+    display: "maximazed",
+    theme: "dark"
+}
 // https://stackoverflow.com/questions/79887822/argon2-hash-verify-using-nodecrypto-module-functions
 
 const ARGON_ALGORITHM = 'argon2id'
@@ -82,17 +87,22 @@ function createUserToken(user_id) {
 
 function verifyUserToken(token) {
     const [token_encoded, token_signature] = token.split(".")
+
+    if (token_signature === undefined) {
+        return
+    }
+
     const hmac = crypto.createHmac(HMAC_ALGORITHM, HMAC_SECRET)
 
     hmac.update(token_encoded)
 
-    if (!crypto.timingSafeEqual(hmac.digest('base64'), token_signature)) {
+    if (!crypto.timingSafeEqual(hmac.digest(), Buffer.from(token_signature, 'base64'))) {
         return
     }
 
     const token_data = JSON.parse(Buffer.from(token_encoded, 'base64').toString('utf8'))
 
-    if (token_data.expiration_date >= Date.now()) {
+    if (Date.now() >= token_data.expiration_date) {
         return
     }
 
@@ -103,9 +113,16 @@ async function handleLogin(_, response, _, _, data) {
     const {username, password} = data
 
     const users_collection = client.db(DATABASE).collection("users")
-    const user_info = await users_collection.findOne({username})
+    const user_info = (await users_collection.aggregate([{
+        $match: {
+            username
+        }
+    }, {
+        $project: {
+            username: 1, password: 1
+        }}]).toArray())[0]
 
-    if (user_info === null) {
+    if (user_info === undefined) {
         response.writeHead(200, {'Content-Type': 'application/json'})
                 .end(JSON.stringify({
                     message: "Username or Password are invalid",
@@ -159,10 +176,15 @@ async function handleRegister(_, response, _, _, data) {
     }
 
     const users_collection = client.db(DATABASE).collection("users")
-
-    const check_if_username_exists = await users_collection.findOne({
-        username: username
-    }) === null
+    const check_if_username_exists = (await users_collection.aggregate([{
+        $match: {
+            username
+        }
+    }, {
+        $project: {
+            username: 1
+        }
+    }]).toArray()).length === 0
 
     if (!check_if_username_exists) {
         response.writeHead(200, {'Content-Type': 'application/json'})
@@ -176,13 +198,48 @@ async function handleRegister(_, response, _, _, data) {
 
     users_collection.insertOne({
         username,
-        password: hashPassword(password)
+        password: hashPassword(password),
+        settings: DEFAULT_USER_SETTINGS
     })
 
     response.writeHead(200, {'Content-Type': 'application/json'})
             .end(JSON.stringify({
                 message: "User registered successfuly",
                 status_code: 200
+    }))
+}
+
+async function handleMe(request, response, _, _, _) {
+    const user_token = request.headers.authorization
+
+    const token_data = verifyUserToken(user_token)
+
+    if (token_data === undefined) {
+        response.writeHead(200, {'Content-Type': 'application/json'})
+            .end(JSON.stringify({
+                "message": "Invalid token",
+                "status_code": 401
+        }))
+
+        return
+    }
+
+    const users_collection = client.db(DATABASE).collection("users")
+    const result = (await users_collection.aggregate([{
+        $match: {
+            _id: new mongodb.ObjectId(token_data.user_id)
+        }
+    }, {
+        $project: {
+            password: 0, _id: 0
+        }
+    }]).toArray())[0]
+
+    response.writeHead(200, {'Content-Type': 'application/json'})
+            .end(JSON.stringify({
+                status_code: 200,
+                refresh_token: createUserToken(token_data.user_id),
+                ...result
     }))
 }
 
@@ -194,6 +251,10 @@ const router = {
     "/api/register/": {
         "method": "POST",
         "function": handleRegister,
+    },
+    "/api/me/": {
+        "method": "GET",
+        "function": handleMe,
     }
 }
 
@@ -214,24 +275,34 @@ const server = http.createServer((request, response) => {
                     })
 
                     request.on('end', function() {
-                        let body_parsed = undefined
-
                         try {
-                            body_parsed = JSON.parse(body)
-                        } catch (error) {
-                            if (error instanceof SyntaxError) {
-                                response.writeHead(200, {'Content-Type': 'application/json'})
-                                        .end(JSON.stringify({
-                                            "message": "Invalid JSON body",
-                                            "status_code": 400
-                                }))
-                            } else {
-                                throw error
-                            }
-                        }
+                            let body_parsed = undefined
 
-                        if (body_parsed !== undefined) {
-                            get_route.function(request, response, url, request.method, body_parsed)
+                            try {
+                                body_parsed = JSON.parse(body)
+                            } catch (error) {
+                                if (error instanceof SyntaxError) {
+                                    response.writeHead(200, {'Content-Type': 'application/json'})
+                                            .end(JSON.stringify({
+                                                "message": "Invalid JSON body",
+                                                "status_code": 400
+                                    }))
+                                } else {
+                                    throw error
+                                }
+                            }
+
+                            if (body_parsed !== undefined) {
+                                get_route.function(request, response, url, request.method, body_parsed)
+                            }
+                        } catch (error) {
+                            console.error(error)
+
+                            response.writeHead(200, {'Content-Type': 'application/json'})
+                                    .end(JSON.stringify({
+                                        "message": "An unexpected error ocurred",
+                                        "status_code": 500
+                            }))
                         }
                     })
                 } else {
