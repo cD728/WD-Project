@@ -13,8 +13,6 @@ const DEFAULT_USER_SETTINGS = {
     theme: "dark"
 }
 
-http.WebSocket
-
 // https://stackoverflow.com/questions/79887822/argon2-hash-verify-using-nodecrypto-module-functions
 
 const ARGON_ALGORITHM = 'argon2id'
