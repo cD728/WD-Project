@@ -1,6 +1,7 @@
 const http = require('node:http')
 const crypto = require('node:crypto')
 const mongodb = require('mongodb')
+const websocket = require('ws')
 const client = new mongodb.MongoClient('mongodb://localhost:27017')
 
 const HOST = process.env.HOST || "127.0.0.1"
@@ -12,8 +13,6 @@ const DEFAULT_USER_SETTINGS = {
     fullscreen: false,
     theme: "dark"
 }
-
-http.WebSocket
 
 // https://stackoverflow.com/questions/79887822/argon2-hash-verify-using-nodecrypto-module-functions
 
@@ -302,6 +301,21 @@ const router = {
     }
 }
 
+const websocketserver = new websocket.WebSocketServer({ noServer: true })
+
+websocketserver.on('connection', (websocket, request) => {
+    websocket.on('error', console.error)
+
+    websocket.on('message', (data) => {
+        console.log(data.toString())
+        websocket.send(data.toString())
+    })
+
+    websocket.on('close', () => {
+        console.log("end")
+    })
+})
+
 const server = http.createServer((request, response) => {
     try {
         const url = new URL(request.url, "http://" + request.headers.host)
@@ -387,6 +401,20 @@ async function main() {
 
     server.listen(PORT, HOST, () => {
         console.log(`Server started on ${HOST}:${PORT}`)
+    })
+
+    // https://www.npmjs.com/package/ws#client-authentication
+    server.on('upgrade', (request, stream, header) => {
+        stream.on('error', console.error)
+        console.log(request)
+
+        // TODO: check auth
+
+        stream.removeListener('error', console.error)
+
+        websocketserver.handleUpgrade(request, stream, header, (websocket) => {
+            websocketserver.emit('connection', websocket, request)
+        })
     })
 }
 

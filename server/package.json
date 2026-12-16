@@ -21,6 +21,7 @@
   "packageManager": "pnpm@12.28.0",
   "type": "commonjs",
   "dependencies": {
-    "mongodb": "^7.10.0"
+    "mongodb": "^7.10.0",
+    "ws": "^8.23.2"
   }
 }
