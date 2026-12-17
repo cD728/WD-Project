@@ -10,9 +10,7 @@ async function main_menu_load() {
 
     if (response_json === undefined) {
         // TODO: maybe show pop up of this error
-        console.error("Unkwown error occured")
-
-        page.showPage("login")
+        console.error("Unknown error occured")
 
         return
     }
@@ -28,8 +26,8 @@ async function main_menu_load() {
 
     if (response_json.status_code === 200) {
         user_button.textContent = response_json.username
+        localStorage.setItem("username", response_json.username)
         localStorage.setItem("settings", JSON.stringify(response_json.settings))
-        localStorage.setItem("user_token", response_json.refresh_token)
     } else {
         // TODO: maybe show pop up of this error
         console.error(response_json.message)

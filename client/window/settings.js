@@ -63,6 +63,4 @@ async function settings_unload() {
         },
         body: settings
     })
-
-    localStorage.setItem("user_token", response_json.refresh_token)
 }

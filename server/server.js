@@ -66,14 +66,17 @@ function toB64NoPad(str) {
 
 const HMAC_SECRET = Buffer.from(process.env.HMAC_SECRET || 'hmac_secret')
 const HMAC_ALGORITHM = 'SHA512'
-const EXPIRATION_DELTA = 15 * 60 * 1000
+const REFRESH_EXPIRATION_DELTA = 10 * 60 * 1000
+const TOKEN_EXPIRATION_DELTA = 3 * 60 * 60 * 1000
 
-function createUserToken(user_id) {
-    const expiration_date = Date.now() + EXPIRATION_DELTA
+function createUserToken(user_id, token_expiration) {
+    const refresh_expiration_date = Date.now() + REFRESH_EXPIRATION_DELTA
+    const token_expiration_date = token_expiration === undefined ? Date.now() + TOKEN_EXPIRATION_DELTA : token_expiration
 
     const token_data = {
         user_id,
-        expiration_date
+        refresh_expiration_date,
+        token_expiration_date
     }
 
     const token_encoded = Buffer.from(JSON.stringify(token_data)).toString('base64')
@@ -90,7 +93,9 @@ function verifyUserToken(token) {
     const [token_encoded, token_signature] = token.split(".")
 
     if (token_signature === undefined) {
-        return
+        return {
+            err: "Invalid Token"
+        }
     }
 
     const hmac = crypto.createHmac(HMAC_ALGORITHM, HMAC_SECRET)
@@ -98,16 +103,22 @@ function verifyUserToken(token) {
     hmac.update(token_encoded)
 
     if (!crypto.timingSafeEqual(hmac.digest(), Buffer.from(token_signature, 'base64'))) {
-        return
+        return {
+            err: "Invalid Token"
+        }
     }
 
     const token_data = JSON.parse(Buffer.from(token_encoded, 'base64').toString('utf8'))
 
-    if (Date.now() >= token_data.expiration_date) {
-        return
+    if (Date.now() >= token_data.token_expiration_date && Date.now() >= token_data.refresh_expiration_date) {
+        return {
+            err: "Token Expired"
+        }
     }
 
-    return token_data
+    return {
+        token_data
+    }
 }
 
 async function handleLogin(_, response, _, _, data) {
@@ -197,11 +208,14 @@ async function handleRegister(_, response, _, _, data) {
         return
     }
 
-    users_collection.insertOne({
+    let {insertedId} = await users_collection.insertOne({
         username,
         password: hashPassword(password),
         settings: DEFAULT_USER_SETTINGS
     })
+
+    const rankings_collection = client.db(DATABASE).collection("rankings")
+    await rankings_collection.insertOne({user_id: insertedId, solo: null, versus: null})
 
     response.writeHead(200, {'Content-Type': 'application/json'})
             .end(JSON.stringify({
@@ -213,13 +227,13 @@ async function handleRegister(_, response, _, _, data) {
 async function handleMe(request, response, _, _, _) {
     const user_token = request.headers.authorization
 
-    const token_data = verifyUserToken(user_token)
+    const {err, token_data} = verifyUserToken(user_token)
 
-    if (token_data === undefined) {
+    if (err !== undefined) {
         response.writeHead(200, {'Content-Type': 'application/json'})
             .end(JSON.stringify({
-                "message": "Invalid token",
-                "status_code": 401
+                message: err,
+                status_code: 401
         }))
 
         return
@@ -249,20 +263,41 @@ async function handleMe(request, response, _, _, _) {
     response.writeHead(200, {'Content-Type': 'application/json'})
             .end(JSON.stringify({
                 status_code: 200,
-                refresh_token: createUserToken(token_data.user_id),
                 ...result
+    }))
+}
+
+function handleRefresh(request, response, url, method, data) {
+    const user_token = request.headers.authorization
+
+    const {err, token_data} = verifyUserToken(user_token)
+
+    if (err !== undefined) {
+        response.writeHead(200, {'Content-Type': 'application/json'})
+            .end(JSON.stringify({
+                message: err,
+                status_code: 401
+        }))
+
+        return
+    }
+
+    response.writeHead(200, {'Content-Type': 'application/json'})
+            .end(JSON.stringify({
+                status_code: 200,
+                refresh_token: createUserToken(token_data.user_id, token_data.token_expiration_date)
     }))
 }
 
 async function handleMeSettings(request, response, url, method, data) {
     const user_token = request.headers.authorization
 
-    const token_data = verifyUserToken(user_token)
+    const {err, token_data} = verifyUserToken(user_token)
 
-    if (token_data === undefined) {
+    if (err !== undefined) {
         response.writeHead(200, {'Content-Type': 'application/json'})
             .end(JSON.stringify({
-                "message": "Invalid token",
+                "message": err,
                 "status_code": 401
         }))
 
@@ -277,26 +312,130 @@ async function handleMeSettings(request, response, url, method, data) {
     response.writeHead(200, {'Content-Type': 'application/json'})
             .end(JSON.stringify({
                 status_code: 200,
-                refresh_token: createUserToken(token_data.user_id),
+    }))
+}
+
+async function handleRankings(request, response, url, method, data) {
+    const user_token = request.headers.authorization
+
+    const {err, token_data} = verifyUserToken(user_token)
+
+    if (err !== undefined) {
+        response.writeHead(200, {'Content-Type': 'application/json'})
+            .end(JSON.stringify({
+                "message": err,
+                "status_code": 401
+        }))
+
+        return
+    }
+
+    const rankings_collection = client.db(DATABASE).collection("rankings")
+    const solo_rankings = await rankings_collection.aggregate([{
+        $match: {
+            solo: {
+                $ne: null
+            }
+        }
+    }, {
+        $sort: {
+            solo: -1
+        }
+    }, {
+        $limit: 5
+    }, {
+        $lookup: {
+            from: "users",
+            localField: "user_id",
+            foreignField: "_id",
+            as: "user"
+        }
+    }, {
+        $replaceRoot: {
+            newRoot: {
+                $mergeObjects: [{
+                    $arrayElemAt: ["$user", 0]
+                },
+                    "$$ROOT"
+                ]
+            }
+        }
+    }, {
+        $project: {
+            solo: 1,
+            username: 1,
+            _id: 0
+        }
+    }]).toArray()
+    const versus_rankings = await rankings_collection.aggregate([{
+        $match: {
+            versus: {
+                $ne: null
+            }
+        }
+    }, {
+        $sort: {
+            versus: -1
+        }
+    }, {
+        $limit: 5
+    }, {
+        $lookup: {
+            from: "users",
+            localField: "user_id",
+            foreignField: "_id",
+            as: "user"
+        }
+    }, {
+        $replaceRoot: {
+            newRoot: {
+                $mergeObjects: [{
+                    $arrayElemAt: ["$user", 0]
+                },
+                    "$$ROOT"
+                ]
+            }
+        }
+    }, {
+        $project: {
+            versus: 1,
+            username: 1,
+            _id: 0
+        }
+    }]).toArray()
+
+    response.writeHead(200, {'Content-Type': 'application/json'})
+            .end(JSON.stringify({
+                status_code: 200,
+                solo_rankings,
+                versus_rankings,
     }))
 }
 
 const router = {
     "/api/login/": {
-        "method": "POST",
-        "function": handleLogin,
+        method: "POST",
+        function: handleLogin,
     },
     "/api/register/": {
-        "method": "POST",
-        "function": handleRegister,
+        method: "POST",
+        function: handleRegister,
     },
     "/api/me/": {
-        "method": "GET",
-        "function": handleMe,
+        method: "GET",
+        function: handleMe,
+    },
+    "/api/refresh/": {
+        method: "GET",
+        function: handleRefresh,
     },
     "/api/me/settings/": {
-        "method": "POST",
-        "function": handleMeSettings,
+        method: "POST",
+        function: handleMeSettings,
+    },
+    "/api/rankings/": {
+        method: "GET",
+        function: handleRankings,
     }
 }
 

@@ -48,15 +48,51 @@ class Page {
             route.onload()
         }
     }
+
+    get currentPage() {
+        return this.#current_page
+    }
 }
 
 let page = undefined
+const REFRESH_TOKEN_DELTA = 1 * 60 * 1000
+let refresh_token_timer = undefined
+
+async function refreshToken() {
+    if (page.currentPage == "login") return
+
+    if (Date.now() >= refresh_token_timer) {
+        response_json = await electron.fetch("/api/refresh", {
+            headers: {
+                Authorization: localStorage.getItem("user_token")
+            }
+        })
+
+        if (response_json === undefined) {
+            console.error("Unknown error occured")
+
+            return
+        }
+
+        if (response_json.status_code === 401) {
+            // TODO: maybe show pop up of this error
+            console.error(response_json.message)
+
+            page.showPage("login")
+
+            return
+        }
+
+        localStorage.setItem("user_token", response_json.refresh_token)
+        refresh_token_timer = Date.now() + REFRESH_TOKEN_DELTA
+    }
+}
 
 document.addEventListener('DOMContentLoaded', async () => {
     page = new Page("body")
     page.addPage("login", "div.login")
     page.addPage("main_menu", "div.main-menu", main_menu_load)
-    page.addPage("rankings", "div.rankings")
+    page.addPage("rankings", "div.rankings", rankings_load)
     page.addPage("settings", "div.settings", settings_load, settings_unload)
     //page.addPage("solo", "div.solo", solo_load, solo_unload)
 
@@ -67,4 +103,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     } else {
         page.showPage("login")
     }
+
+    refresh_token_timer = Date.now() + REFRESH_TOKEN_DELTA
+    document.addEventListener('mousedown', refreshToken)
+    document.addEventListener('mousemove', refreshToken)
+    document.addEventListener('touchstart', refreshToken)
+    document.addEventListener('scroll', refreshToken)
+    document.addEventListener('keydown', refreshToken)
 })

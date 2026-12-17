@@ -100,16 +100,62 @@ div.main-menu {
 
 div.rankings {
     header {
-        button#go-back::before {
-            display: inline-block;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-areas: "a b c";
 
-            content: "";
-            background-color: black;
-            mask-image: url(images/arrow_back.svg);
-            mask-size: 100%;
+        button#go-back {
+            justify-self: left;
 
-            width: 3em;
-            height: 3em;
+            &::before {
+                grid-area: a;
+                display: inline-block;
+
+                content: "";
+                background-color: black;
+                mask-image: url(images/arrow_back.svg);
+                mask-size: 100%;
+
+                width: 3em;
+                height: 3em;
+            }
+        }
+
+        h1 {
+            grid-area: b;
+            justify-self: center;
+        }
+    }
+
+    content {
+        display: flex;
+        justify-content: space-evenly;
+
+        table {
+            border-collapse: collapse;
+
+            thead {
+                font-size: 2.4em;
+            }
+
+            tbody {
+                font-size: 1.7em;
+                text-align: center;
+
+                tr {
+                    &.row-selected {
+                        border: 1px solid black;
+                    }
+
+                    td {
+                        padding: .4em .2em;
+                    }
+
+                    td:nth-child(2) {
+                        padding-left: 1em;
+                    }
+                }
+            }
         }
     }
 }
