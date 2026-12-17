@@ -1,0 +1,131 @@
+* {
+    margin: 0;
+    padding: 0;
+}
+
+.hidden {
+    display: none !important;
+}
+
+div.main-menu {
+    display: grid;
+    height: 100vh;
+
+    grid-template-rows: 5% 90% 5%;
+    grid-template-areas:
+        "hd hd hd"
+        ". ct ."
+        "ft ft ft"
+    ;
+
+    div.top-section {
+        grid-area: hd;
+        display: grid;
+
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-areas: "a b c";
+
+        h1 {
+            text-align: center;
+            grid-area: b;
+        }
+
+        button#close {
+            grid-area: c;
+            justify-self: right;
+
+            &::before {
+                display: inline-block;
+
+                content: "";
+                background-color: black;
+                mask-image: url(images/close.svg);
+                mask-size: 100%;
+
+                width: 2em;
+                height: 2em;
+            }
+        }
+    }
+
+    div.middle-section {
+        grid-area: ct;
+        display: flex;
+
+        flex-direction: column;
+
+    }
+
+    div.bottom-section {
+        grid-area: ft;
+        display: flex;
+        justify-content: space-between;
+
+        button#user {
+            display: flex;
+
+            justify-content: center;
+            align-items: center;
+
+            font-size: 1em;
+        }
+
+        button#user::before {
+            display: inline-block;
+
+            content: "";
+            background-color: black;
+            mask-image: url(images/user.svg);
+            mask-size: 100%;
+
+            width: 3em;
+            height: 3em;
+
+            margin-right: 1em;
+        }
+    }
+
+    button#settings::before {
+        display: inline-block;
+
+        content: "";
+        background-color: black;
+        mask-image: url(images/settings.svg);
+        mask-size: 100%;
+
+        width: 3em;
+        height: 3em;
+    }
+}
+
+div.rankings {
+    header {
+        button#go-back::before {
+            display: inline-block;
+
+            content: "";
+            background-color: black;
+            mask-image: url(images/arrow_back.svg);
+            mask-size: 100%;
+
+            width: 3em;
+            height: 3em;
+        }
+    }
+}
+
+div.settings {
+    header {
+        button#go-back::before {
+            display: inline-block;
+
+            content: "";
+            background-color: black;
+            mask-image: url(images/arrow_back.svg);
+            mask-size: 100%;
+
+            width: 3em;
+            height: 3em;
+        }
+    }
+}

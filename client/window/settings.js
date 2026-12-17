@@ -10,9 +10,9 @@ let theme = undefined
 let theme_form = undefined
 
 function main() {
-    volume_form = document.querySelector(`${SETTINGS_SELECTOR} form.volume_setting`)
-    fullscreen_form = document.querySelector(`${SETTINGS_SELECTOR} form.fullscreen_setting`)
-    theme_form = document.querySelector(`${SETTINGS_SELECTOR} form.theme_setting`)
+    volume_form = document.querySelector(`${SETTINGS_SELECTOR} form.volume-setting`)
+    fullscreen_form = document.querySelector(`${SETTINGS_SELECTOR} form.fullscreen-setting`)
+    theme_form = document.querySelector(`${SETTINGS_SELECTOR} form.theme-setting`)
 
     volume_form.onchange = (event) => {
         volume = event.target.value
@@ -26,7 +26,7 @@ function main() {
         theme = event.target.value
     }
 
-    document.querySelector(`${SETTINGS_SELECTOR} button#go_back`).onclick = () => page.showPage("main_menu")
+    document.querySelector(`${SETTINGS_SELECTOR} button#go-back`).onclick = () => page.showPage("main_menu")
 }
 
 document.addEventListener("DOMContentLoaded", main)

@@ -6,16 +6,18 @@
         <meta name="description" content="">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
+        <link rel="stylesheet" href="index.css" type="text/css" media="screen"/>
+
         <script type="text/javascript" src="index.js"></script>
         <script type="text/javascript" src="login.js"></script>
         <script type="text/javascript" src="main_menu.js"></script>
+        <script type="text/javascript" src="rankings.js"></script>
         <script type="text/javascript" src="settings.js"></script>
-        <script type="text/javascript" src="solo.js"></script>
 
         <script type="text/javascript" src="tetris.js"></script>
     </head>
     <body>
-        <div class="login" style="display: none">
+        <div class="login hidden">
             <h1>login</h1>
             <form>
                 <input type="text" id="username" minlength="1" required>
@@ -26,7 +28,7 @@
             <div id="login_log"></div>
         </div>
 
-        <div class="main_menu" style="display: none">
+        <div class="main-menu hidden">
             <div class="top-section">
                 <h1>WDTetris</h1>
                 <button id="close"></button>
@@ -37,25 +39,39 @@
                 <button id="rankings">Rankings</button>
             </div>
             <div class="bottom-section">
-                <button id="user"><span></span></button>
-                <button id="settings"><span></span></button>
+                <button id="user"></button>
+                <button id="settings"></button>
             </div>
         </div>
 
-        <div class="settings" style="display: none">
+        <div class="rankings">
             <header>
-                <button id="go_back"></button>
+                <button id="go-back"></button>
+                <h1>Rankings</h1>
+            </header>
+            <main>
+                <aside class="solo">
+                </aside>
+
+                <aside class="versus">
+                </aside>
+            </main>
+        </div>
+
+        <div class="settings hidden">
+            <header>
+                <button id="go-back"></button>
                 <h1>Settings</h1>
             </header>
             <content>
-                <form class="volume_setting">
+                <form class="volume-setting">
                     <input type="range" min="0" max="100" step="0.5">
                 </form>
-                <form class="fullscreen_setting">
+                <form class="fullscreen-setting">
                     <label>Fullscreen<input type="radio" name="fullscreen" value="true"></label>
                     <label>Windowed<input type="radio" name="fullscreen" value="false"></label>
                 </form>
-                <form class="theme_setting">
+                <form class="theme-setting">
                     <label>Light<input type="radio" name="theme" value="light"></label>
                     <label>Dark<input type="radio" name="theme" value="dark"></label>
                     <label>Custom<input type="radio" name="theme" value="custom"></label>
@@ -63,7 +79,7 @@
             </content>
         </div>
 
-        <div class="tetris" style="display: none">
+        <div class="tetris hidden">
             <link rel="stylesheet" href="tetris.css" type="text/css" media="screen" />
             <a href="#main_menu">meow</a>
 

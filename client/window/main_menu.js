@@ -1,4 +1,4 @@
-const MAIN_MENU_SELECTOR = "div.main_menu"
+const MAIN_MENU_SELECTOR = "div.main-menu"
 
 async function main_menu_load() {
     response_json = await electron.fetch("/api/me", {
@@ -48,6 +48,10 @@ function main() {
 
     solo_button.addEventListener("click", () => {
         page.showPage("solo")
+    })
+
+    rankings_button.addEventListener("click", () => {
+        page.showPage("rankings")
     })
 
     setting_button.addEventListener("click", () => {
