@@ -125,16 +125,16 @@ async function handleLogin(_, response, _, _, data) {
     const {username, password} = data
 
     const users_collection = client.db(DATABASE).collection("users")
-    const user_info = (await users_collection.aggregate([{
-        $match: {
-            username
-        }
+    const user_info = await users_collection.findOne({
+        username
     }, {
-        $project: {
-            username: 1, password: 1
-    }}]).toArray())[0]
+        projection: {
+            username: 1,
+            password: 1,
+        }
+    })
 
-    if (user_info === undefined) {
+    if (user_info === null) {
         response.writeHead(200, {'Content-Type': 'application/json'})
                 .end(JSON.stringify({
                     message: "Username or Password are invalid",
@@ -188,17 +188,16 @@ async function handleRegister(_, response, _, _, data) {
     }
 
     const users_collection = client.db(DATABASE).collection("users")
-    const check_if_username_exists = (await users_collection.aggregate([{
-        $match: {
-            username
-        }
+    const check_if_username_exists = await users_collection.findOne({
+        username
     }, {
-        $project: {
-            username: 1
+        projection: {
+            _id: 0,
+            username: 1,
         }
-    }]).toArray()).length === 0
+    }) !== null
 
-    if (!check_if_username_exists) {
+    if (check_if_username_exists) {
         response.writeHead(200, {'Content-Type': 'application/json'})
                 .end(JSON.stringify({
                     message: "User registration failed",
@@ -240,17 +239,15 @@ async function handleMe(request, response, _, _, _) {
     }
 
     const users_collection = client.db(DATABASE).collection("users")
-    const result = (await users_collection.aggregate([{
-        $match: {
-            _id: new mongodb.ObjectId(token_data.user_id)
-        }
+    const result = await users_collection.findOne({
+        _id: new mongodb.ObjectId(token_data.user_id)
     }, {
-        $project: {
-            password: 0, _id: 0
+        projection: {
+            password: 0,
         }
-    }]).toArray())[0]
+    })
 
-    if (result === undefined) {
+    if (result === null) {
         response.writeHead(200, {'Content-Type': 'application/json'})
                 .end(JSON.stringify({
                     message: "User doesn't exist",
@@ -307,7 +304,17 @@ async function handleMeSettings(request, response, url, method, data) {
     const {volume, fullscreen, theme} = data
 
     const users_collection = client.db(DATABASE).collection("users")
-    const result = await users_collection.updateOne({ _id: new mongodb.ObjectId(token_data.user_id) }, { $set: { settings: { volume, fullscreen, theme }}})
+    const result = await users_collection.updateOne({
+        _id: new mongodb.ObjectId(token_data.user_id)
+    }, {
+        $set: {
+            settings: {
+                volume,
+                fullscreen,
+                theme
+            }
+        }
+    })
 
     response.writeHead(200, {'Content-Type': 'application/json'})
             .end(JSON.stringify({
