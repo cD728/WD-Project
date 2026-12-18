@@ -41,11 +41,45 @@
 
         <div class="tetris" style="display: none">
             <link rel="stylesheet" href="tetris.css" type="text/css" media="screen" />
-            <a href="#main_menu">meow</a>
             <button id="garbage-button" type="button">
                 Add Garbage Line
             </button>
-            <div class="playfield"></div>
+
+            <div class="game-layout">
+                <div class="hud">
+                    <div class="hud-item hold">
+                        <span>Hold:</span>
+                        <div id="held-piece" class="preview-piece"></div>
+                    </div>
+
+                    <div class="hud-item score">
+                        <span>Score:</span>
+                        <span id="score">0</span>
+                    </div>
+
+                    <div class="hud-item level">
+                        <span>Level:</span>
+                        <span id="level">1</span>
+                    </div>
+                
+                    <div class="hud-item time">
+                        <span>Time:</span>
+                        <span id="time">00:00.000</span>
+                    </div>
+                </div>
+                
+                <div class="playfield"></div>
+
+                <div class="next-pieces">
+                    <h2>Next</h2>
+                                    
+                    <div id="next-0" class="preview-piece"></div>
+                    <div id="next-1" class="preview-piece"></div>
+                    <div id="next-2" class="preview-piece"></div>
+                    <div id="next-3" class="preview-piece"></div>
+                </div>            
+
+            </div>
         </div>
     </body>
 </html>
