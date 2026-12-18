@@ -439,6 +439,8 @@ class Tetris extends Board {
     static COLUMN_SPAWN_INDEX = 4
     static PIECE_PREVIEW_SIZE = 5
     static RENDER_TIME = Math.round(1/60 * 1000)
+    static LINES_PER_LEVEL = 10
+    static INITIAL_DROP_DELTA = 700
 
     #interval_id = undefined
     #active_piece = undefined
@@ -456,7 +458,6 @@ class Tetris extends Board {
     #can_hold = true
     #level = 1
     #total_lines = 0
-    #lines_per_level = 1
 
 
     constructor(table, seed) {
@@ -895,7 +896,7 @@ class Tetris extends Board {
         this.#total_lines += lines_cleared
 
         const new_level =
-            Math.floor(this.#total_lines / this.#lines_per_level) + 1
+            Math.floor(this.#total_lines / this.LINES_PER_LEVEL) + 1
 
         if (new_level > this.#level) {
             this.#level = new_level
@@ -903,7 +904,7 @@ class Tetris extends Board {
 
             this.#drop_delta = Math.max(
                 Tetris.RENDER_TIME * 4,
-                700 - (this.#level - 1) * 70
+                INITIAL_DROP_DELTA - (this.#level - 1) * 70
             )
 
             console.log(`Level ${this.#level}`)
