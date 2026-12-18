@@ -27,7 +27,7 @@ const JLSTZ_KICKS = {
     "3>2": [[0, 0], [-1, 0], [-1, -1], [0, 2], [-1, 2]],
     "3>0": [[0, 0], [-1, 0], [-1, -1], [0, 2], [-1, 2]],
     "0>3": [[0, 0], [1, 0], [1, 1], [0, -2], [1, -2]],
-};
+}
 
 const I_KICKS = {
     "0>1": [[0, 0], [-2, 0], [1, 0], [-2, -1], [1, 2]],
@@ -38,16 +38,19 @@ const I_KICKS = {
     "3>2": [[0, 0], [-2, 0], [1, 0], [-2, -1], [1, 2]],
     "3>0": [[0, 0], [1, 0], [-2, 0], [1, -2], [-2, 1]],
     "0>3": [[0, 0], [-1, 0], [2, 0], [-1, 2], [2, -1]],
-};
+}
 
 
 class Cell {
     #BLOCKS = {
         "Empty": {
-            "color": "lightgray",
+            "color": "black",
         },
         "Ghost": {
-            "color": "gray",
+            "color": "#bababa80",
+        },
+        "Garbage": {
+            "color": "#808080",
         },
         "I": {
             "color": "#31C7EF",
@@ -310,6 +313,127 @@ class Board {
     }
 }
 
+class TetrisHUD {
+    #startTime = 0
+    #interval = null
+
+    #timeElement
+    #scoreElement
+    #levelElement
+
+    #nextElements = []
+
+    constructor() {
+        this.#timeElement = document.querySelector("#time")
+        this.#scoreElement = document.querySelector("#score")
+        this.#levelElement = document.querySelector("#level")
+
+        for (let i = 0; i < 4; i++) {
+            this.#nextElements.push(
+                document.querySelector(`#next-${i}`)
+            )
+        }
+    }
+    
+    setLevel(level) {
+        this.#levelElement.textContent = level
+    }
+
+    start() {
+        this.reset()
+
+        this.#startTime = performance.now()
+
+        this.#interval = setInterval(() => {
+            this.#updateTime()
+        }, 10)
+    }
+
+    stop() {
+        clearInterval(this.#interval)
+        this.#interval = null
+    }
+
+    reset() {
+        this.stop()
+
+        this.#startTime = 0
+
+        this.#timeElement.textContent = "00:00.000"
+        this.#scoreElement.textContent = "0"
+    }
+
+    #updateTime() {
+        const elapsed = performance.now() - this.#startTime
+
+        const minutes = Math.floor(elapsed / 60000)
+        const seconds = Math.floor((elapsed % 60000) / 1000)
+        const milliseconds = Math.floor(elapsed % 1000)
+
+        this.#timeElement.textContent =
+            `${String(minutes).padStart(2, "0")}:` +
+            `${String(seconds).padStart(2, "0")}.` +
+            `${String(milliseconds).padStart(3, "0")}`
+    }
+
+    setScore(score) {
+        this.#scoreElement.textContent = score
+    }
+
+    setHeldPiece(piece) {
+        const element = document.querySelector("#held-piece")
+        
+        element.replaceChildren()
+        
+        if (piece === undefined) return
+        
+        const positions = piece.piecePositions[0]
+        
+        element.style.gridTemplateColumns =
+            `repeat(${positions[0].length}, 14px)`
+        
+        for (const row of positions) {
+            for (const cell of row) {
+                const cellElement = document.createElement("div")
+                cellElement.className = "preview-cell"
+            
+                if (cell === 1) {
+                    cellElement.style.backgroundColor =
+                        new Cell(piece.piece).cellColor
+                }
+            
+                element.appendChild(cellElement)
+            }
+        }
+    }
+
+    setNextPieces(pieces) {
+        for (let i = 0; i < this.#nextElements.length; i++) {
+            const element = this.#nextElements[i]
+            const piece = pieces[i]
+
+            element.replaceChildren()
+
+            const positions = piece.piecePositions[0]
+
+            element.style.gridTemplateColumns = `repeat(${positions[0].length}, 14px)`
+
+            for (const row of positions) {
+                for (const cell of row) {
+                    const cellElement = document.createElement("div")
+                    cellElement.className = "preview-cell"
+
+                    if (cell === 1) {
+                        cellElement.style.backgroundColor = new Cell(piece.piece).cellColor
+                    }
+
+                    element.appendChild(cellElement)
+                }
+            }
+        }
+    }
+}
+
 class Tetris extends Board {
     static ROW_SPAWN_INDEX = 0
     static COLUMN_SPAWN_INDEX = 4
@@ -322,9 +446,24 @@ class Tetris extends Board {
     #random = undefined
     #drop_timer = undefined
     #drop_delta = 700
+    #hud = undefined
+    #score = 0
+    #last_placement_cleared_line = false
+    #next_pieces = []
+    #last_piece_name = undefined
+    #game_over = false
+    #held_piece = undefined
+    #can_hold = true
+    #level = 1
+    #total_lines = 0
+    #lines_per_level = 1
+
 
     constructor(table, seed) {
         super(table)
+
+        this.#hud = new TetrisHUD()
+        this.#hud.start()
 
         this.#random = random(seed)
         this.#newPiece()
@@ -345,6 +484,8 @@ class Tetris extends Board {
                 this.moveDown()
             } else if (event.code === "Space") {
                 this.hardDrop()
+            } else if (event.code === "KeyC") {
+                this.holdPiece()
             }
         })
 
@@ -372,6 +513,8 @@ class Tetris extends Board {
     }
 
     #renderLoop() {
+        if (this.#game_over) return
+
         if (performance.now() >= this.#drop_timer + this.#drop_delta) {
             this.moveDown()
         }
@@ -381,32 +524,77 @@ class Tetris extends Board {
     }
 
     #newPiece() {
-        if (this.#piece_bag.length <= Tetris.PIECE_PREVIEW_SIZE) {
-            const pieces = Piece.piecesNames().map(x => new Piece(x))
 
-            let new_bag = []
-
-            new_bag.push(...pieces)
-            new_bag.push(...pieces)
-            new_bag.push(...pieces)
-
-            shuffle(new_bag, this.#random)
-            this.#piece_bag.push(...new_bag)
+        if (this.#game_over) {
+            return
         }
 
+        this.#fillNextPieces()
+
+        const next_piece = this.#next_pieces.shift()
+
         this.#active_piece = {
-            "piece": this.#piece_bag.shift(),
+            "piece": next_piece,
             "top_left_position": [Tetris.ROW_SPAWN_INDEX, Tetris.COLUMN_SPAWN_INDEX],
             "rotation_index": 0,
             "current_positions": [],
         }
 
+        // Refill the preview after taking the next piece.
+        this.#fillNextPieces()
+
+        this.#hud.setNextPieces(this.#next_pieces)
+
+        if (!this.#placePiece()) {
+            this.#endGame()
+        }
+    }
+
+    addGarbageLine() {
+        if (this.#game_over) return
+
+        // Remove the active piece before moving the board.
+        this.#deletePiece()
+
+        // Check whether shifting the board will push blocks off the top.
+        const topped_out = this.playfield[0].some(
+            cell => cell.block !== "Empty"
+        )
+
+        // Move every row up by one.
+        this.playfield.shift()
+
+        // Choose a random column for the empty gap.
+        const hole = Math.floor(this.#random() * Board.COLUMN_SIZE)
+
+        // Create the garbage row.
+        const garbage_row = []
+
+        for (let col = 0; col < Board.COLUMN_SIZE; col++) {
+            if (col === hole) {
+                garbage_row.push(new Cell())
+            } else {
+                garbage_row.push(new Cell("Garbage"))
+            }
+        }
+
+        // Add the garbage row at the bottom.
+        this.playfield.push(garbage_row)
+
+        // Check whether the player has topped out.
+        if (topped_out) {
+            console.log("player lost")
+            return
+        }
+
+        // Put the active piece back.
         if (!this.#placePiece()) {
             console.log("player lost")
         }
     }
 
     destroy() {
+        this.#hud.stop()
         // note doesnt work like this
         // needs to be removed with removeEventListener with the function used
         document.addEventListener("keydown", undefined)
@@ -447,22 +635,109 @@ class Tetris extends Board {
         return true
     }
 
-    #placePiece(is_rotation) {
-        is_rotation ||= false
-        const piece = this.#active_piece.piece
+    #fillNextPieces() {
+        while (this.#next_pieces.length < Tetris.PIECE_PREVIEW_SIZE - 1) {
+            if (this.#piece_bag.length <= Tetris.PIECE_PREVIEW_SIZE) {
+                const pieces = Piece.piecesNames().map(x => new Piece(x))
 
-        if (!this.#tryPlacePiece()) {
-            if (is_rotation) {
-                console.log("Wall kick")
+                let new_bag = []
+
+                new_bag.push(...pieces)
+                new_bag.push(...pieces)
+                new_bag.push(...pieces)
+
+                shuffle(new_bag, this.#random)
+                this.#piece_bag.push(...new_bag)
             }
 
-            this.#deletePiece(this.#active_piece.current_positions)
+            const next_index = this.#piece_bag.findIndex(
+                piece => piece.piece !== this.#last_piece_name
+            )
 
+            const next_piece = this.#piece_bag.splice(next_index, 1)[0]
+
+            this.#next_pieces.push(next_piece)
+            this.#last_piece_name = next_piece.piece
+        }
+    }
+
+    holdPiece() {
+        if (this.#game_over || !this.#can_hold) return
+
+        this.#deletePiece()
+
+        const current_piece = this.#active_piece.piece
+
+        if (this.#held_piece === undefined) {
+            this.#held_piece = current_piece
+            this.#newPiece()
+        } else {
+            const held_piece = this.#held_piece
+            this.#held_piece = current_piece
+
+            this.#active_piece = {
+                "piece": held_piece,
+                "top_left_position": [Tetris.ROW_SPAWN_INDEX, Tetris.COLUMN_SPAWN_INDEX],
+                "rotation_index": 0,
+                "current_positions": [],
+            }
+
+            if (!this.#placePiece()) {
+                this.#endGame()
+            }
+        }
+
+        this.#can_hold = false
+        this.#hud.setHeldPiece(this.#held_piece)
+    }
+
+    
+    #placePiece(is_rotation = false, from_rotation = undefined) {
+        const piece = this.#active_piece.piece
+
+        if (is_rotation) {
+            const to_rotation = this.#active_piece.rotation_index
+            const key = `${from_rotation}>${to_rotation}`
+
+            let kicks
+
+            if (piece.piece === "I") {
+                kicks = I_KICKS[key]
+            } else if (piece.piece === "O") {
+                kicks = [[0, 0]]
+            } else {
+                kicks = JLSTZ_KICKS[key]
+            }
+
+            for (const [x, y] of kicks) {
+                this.#active_piece.top_left_position[0] -= y
+                this.#active_piece.top_left_position[1] += x
+
+                if (this.#tryPlacePiece()) {
+                    return true
+                }
+
+                // Restore position before trying the next kick.
+                this.#active_piece.top_left_position[0] += y
+                this.#active_piece.top_left_position[1] -= x
+            }
+
+            // All kicks failed: restore the original rotation.
+            this.#active_piece.rotation_index = from_rotation
+
+            this.#tryPlacePiece()
+
+            return false
+        }
+
+        if (!this.#tryPlacePiece()) {
+            this.#deletePiece()
             return false
         }
 
         return true
     }
+
 
     #deletePiece() {
         for (const block of this.#active_piece.current_positions) {
@@ -472,87 +747,46 @@ class Tetris extends Board {
         this.#active_piece.current_positions = []
     }
 
+    
     rotatePieceLeft() {
-        this.#deletePiece(this.#active_piece.current_positions)
+        if (this.#game_over) return
 
-        const piece_positions_length = this.#active_piece.piece.piecePositions.length
+        this.#deletePiece()
 
-        const temp = this.#active_piece.rotation_index
-        this.#active_piece.rotation_index -= 1
+        const piece_positions_length =
+            this.#active_piece.piece.piecePositions.length
 
-        if (this.#active_piece.rotation_index < 0) {
-            this.#active_piece.rotation_index = piece_positions_length - 1
-        }
+        const old_rotation = this.#active_piece.rotation_index
 
-        const key = `${temp}>${this.#active_piece.rotation_index}`;
-        let kicks;
+        this.#active_piece.rotation_index =
+            (old_rotation - 1 + piece_positions_length) %
+            piece_positions_length
 
-        if (this.#active_piece.piece.piece === "I") {
-            kicks = I_KICKS[key];
-        } else if (this.#active_piece.piece.piece === "O") {
-            kicks = [[0, 0]];
-        } else {
-            kicks = JLSTZ_KICKS[key];
-        }
-
-        for (const [x, y] of kicks) {
-            this.#active_piece.top_left_position[0] -= y;
-            this.#active_piece.top_left_position[1] += x;
-        
-            if (this.#placePiece(true)) {
-                return;
-            }
-        
-            // This kick failed; restore the position before testing the next.
-            this.#active_piece.top_left_position[0] += y;
-            this.#active_piece.top_left_position[1] -= x;
-        }
-
-        this.#active_piece.rotation_index = temp;
-        this.#placePiece();
+        this.#placePiece(true, old_rotation)
     }
+
+
 
     rotatePieceRight() {
-        this.#deletePiece(this.#active_piece.current_positions)
-
-        const piece_positions_length = this.#active_piece.piece.piecePositions.length
-
-        const temp = this.#active_piece.rotation_index
-        this.#active_piece.rotation_index += 1
-
-        if (this.#active_piece.rotation_index === piece_positions_length) {
-            this.#active_piece.rotation_index = 0
-        }
-
-        const key = `${temp}>${this.#active_piece.rotation_index}`;
-        let kicks;
-
-        if (this.#active_piece.piece.piece === "I") {
-            kicks = I_KICKS[key];
-        } else if (this.#active_piece.piece.piece === "O") {
-            kicks = [[0, 0]];
-        } else {
-            kicks = JLSTZ_KICKS[key];
-        }
-
-        for (const [x, y] of kicks) {
-            this.#active_piece.top_left_position[0] -= y;
-            this.#active_piece.top_left_position[1] += x;
+        if (this.#game_over) return
         
-            if (this.#placePiece(true)) {
-                return;
-            }
-        
-            // This kick failed; restore the position before testing the next.
-            this.#active_piece.top_left_position[0] += y;
-            this.#active_piece.top_left_position[1] -= x;
-        }
+        this.#deletePiece()
 
-        this.#active_piece.rotation_index = temp;
-        this.#placePiece();
+        const piece_positions_length =
+            this.#active_piece.piece.piecePositions.length
+
+        const old_rotation = this.#active_piece.rotation_index
+
+        this.#active_piece.rotation_index =
+            (old_rotation + 1) % piece_positions_length
+
+        this.#placePiece(true, old_rotation)
     }
 
+
     moveLeft() {
+        if (this.#game_over) return
+
         this.#deletePiece(this.#active_piece.current_positions)
 
         const temp = this.#active_piece.top_left_position[1]
@@ -565,6 +799,8 @@ class Tetris extends Board {
     }
 
     moveRight() {
+        if (this.#game_over) return
+
         this.#deletePiece(this.#active_piece.current_positions)
 
         const temp = this.#active_piece.top_left_position[1]
@@ -577,6 +813,8 @@ class Tetris extends Board {
     }
 
     moveDown() {
+        if (this.#game_over) return
+
         this.#drop_timer = performance.now()
 
         this.#deletePiece(this.#active_piece.current_positions)
@@ -589,17 +827,21 @@ class Tetris extends Board {
             this.#placePiece()
             this.#checkIfLinesDone()
 
+            this.#can_hold = true
             this.#newPiece()
         }
     }
 
     hardDrop() {
+        if (this.#game_over) return
+
         this.#deletePiece()
 
         this.#active_piece.top_left_position = this.#active_piece.ghost_top_left_position
         this.#placePiece()
         this.#checkIfLinesDone()
 
+        this.#can_hold = true
         this.#newPiece()
     }
 
@@ -621,6 +863,8 @@ class Tetris extends Board {
             }
         }
 
+        this.#updateLevel(rows_filled.length)
+
         for (const row_index of rows_filled) {
             this.playfield.splice(row_index, 1)
 
@@ -632,6 +876,48 @@ class Tetris extends Board {
 
             this.playfield.unshift(empty_row)
         }
+
+        const scoring_table = [0, 100, 300, 500, 800]
+        let points = scoring_table[rows_filled.length] ?? 0
+        
+        //esta a multiplicar por 2 agora mas dps logo se vê
+        if (rows_filled.length > 0 && this.#last_placement_cleared_line) {
+            points *= 2
+        }
+
+        this.#score += points
+        this.#hud.setScore(this.#score)
+
+        this.#last_placement_cleared_line = rows_filled.length > 0
+    }
+
+    #updateLevel(lines_cleared) {
+        this.#total_lines += lines_cleared
+
+        const new_level =
+            Math.floor(this.#total_lines / this.#lines_per_level) + 1
+
+        if (new_level > this.#level) {
+            this.#level = new_level
+            this.#hud.setLevel(this.#level)
+
+            this.#drop_delta = Math.max(
+                Tetris.RENDER_TIME * 4,
+                700 - (this.#level - 1) * 70
+            )
+
+            console.log(`Level ${this.#level}`)
+        }
+    }
+
+    #endGame() {
+        this.#game_over = true
+
+        this.#hud.stop()
+
+        clearInterval(this.#interval_id)
+
+        console.log("Game Over")
     }
 }
 
@@ -639,6 +925,10 @@ let tetris = undefined
 
 function tetris_load() {
     tetris = new Tetris(document.querySelector(".playfield"), 123)
+
+    document.querySelector("#garbage-button").onclick = () => {
+        tetris.addGarbageLine()
+    }
 }
 
 function tetris_unload() {

@@ -101,7 +101,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (localStorage.getItem("user_token") !== null) {
         page.showPage("main_menu")
     } else {
-        page.showPage("login")
+        page.showPage("tetris")
     }
 
     refresh_token_timer = Date.now() + REFRESH_TOKEN_DELTA
