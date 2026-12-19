@@ -91,9 +91,10 @@ async function refreshToken() {
 document.addEventListener('DOMContentLoaded', async () => {
     page = new Page("body")
     page.addPage("login", "div.login")
-    page.addPage("main_menu", "div.main-menu", main_menu_load)
-    page.addPage("rankings", "div.rankings", rankings_load)
-    page.addPage("settings", "div.settings", settings_load, settings_unload)
+    page.addPage("main_menu", "div.main-menu", mainMenuLoad)
+    page.addPage("rankings", "div.rankings", rankingsLoad, rankingsUnload)
+    page.addPage("account", "div.account", accountLoad, accountUnload)
+    page.addPage("settings", "div.settings", settingsLoad, settingsUnload)
     //page.addPage("solo", "div.solo", solo_load, solo_unload)
 
     page.addPage("tetris", "div.tetris", tetris_load, tetris_unload)

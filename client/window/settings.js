@@ -31,7 +31,7 @@ function main() {
 
 document.addEventListener("DOMContentLoaded", main)
 
-function settings_load() {
+function settingsLoad() {
     ({volume, fullscreen, theme} = JSON.parse(localStorage.getItem("settings")))
 
     volume_form.querySelector("input[type=range]").value = volume
@@ -53,7 +53,7 @@ function settings_load() {
     }
 }
 
-async function settings_unload() {
+async function settingsUnload() {
     const settings = JSON.stringify({volume, fullscreen, theme})
 
     response_json = await electron.fetch("/api/me/settings", {

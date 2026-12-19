@@ -3,7 +3,7 @@ const RANKINGS_SELECTOR = "div.rankings"
 let solo_rankings_table = undefined
 let versus_rankings_table = undefined
 
-async function rankings_load() {
+async function rankingsLoad() {
     const response_json = await electron.fetch("/api/rankings", {
         headers: {
             Authorization: localStorage.getItem("user_token")
@@ -23,14 +23,6 @@ async function rankings_load() {
         page.showPage("login")
 
         return
-    }
-
-    while (solo_rankings_table.firstChild !== null) {
-        solo_rankings_table.deleteRow(-1)
-    }
-
-    while (versus_rankings_table.firstChild !== null) {
-        versus_rankings_table.deleteRow(-1)
     }
 
     for (const rank of response_json.solo_rankings) {
@@ -57,6 +49,16 @@ async function rankings_load() {
         if (rank.username === localStorage.getItem("username")) {
             row.classList.add("row-selected")
         }
+    }
+}
+
+function rankingsUnload() {
+    while (solo_rankings_table.firstChild !== null) {
+        solo_rankings_table.deleteRow(-1)
+    }
+
+    while (versus_rankings_table.firstChild !== null) {
+        versus_rankings_table.deleteRow(-1)
     }
 }
 

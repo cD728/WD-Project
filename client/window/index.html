@@ -12,43 +12,52 @@
         <script type="text/javascript" src="login.js"></script>
         <script type="text/javascript" src="main_menu.js"></script>
         <script type="text/javascript" src="rankings.js"></script>
+        <script type="text/javascript" src="account.js"></script>
         <script type="text/javascript" src="settings.js"></script>
 
         <script type="text/javascript" src="tetris.js"></script>
     </head>
     <body>
         <div class="login hidden">
-            <h1>login</h1>
-            <form>
-                <input type="text" id="username" minlength="1" required>
-                <input type="password" id="password" minlength="8" required>
-                <button id="login">Login</button>
-                <button id="register">Register</button>
-            </form>
-            <div id="login_log"></div>
+            <header>
+                <h1>login</h1>
+            </header>
+
+            <content>
+                <form>
+                    <input type="text" id="username" minlength="1" required>
+                    <input type="password" id="password" minlength="8" required>
+                    <button id="login">Login</button>
+                    <button id="register">Register</button>
+                </form>
+                <div id="login_log"></div>
+            </content>
         </div>
 
         <div class="main-menu hidden">
-            <div class="top-section">
+            <header>
                 <h1>WDTetris</h1>
                 <button id="close"></button>
-            </div>
-            <div class="middle-section">
+            </header>
+
+            <content>
                 <button id="solo">Solo</button>
                 <button id="versus">Versus</button>
                 <button id="rankings">Rankings</button>
-            </div>
-            <div class="bottom-section">
+            </content>
+
+            <footer>
                 <button id="user"></button>
                 <button id="settings"></button>
-            </div>
+            </footer>
         </div>
 
-        <div class="rankings">
+        <div class="rankings hidden">
             <header>
                 <button id="go-back"></button>
                 <h1>Rankings</h1>
             </header>
+
             <content>
                 <table class="solo">
                     <thead>
@@ -70,6 +79,38 @@
                     <tbody></tbody>
                 </table>
             </content>
+        </div>
+
+        <div class="account hidden">
+            <header>
+                <button id="go-back"></button>
+            </header>
+
+            <content>
+                <div class="status">
+                    <h2>Status</h2>
+                    <ul></ul>
+                </div>
+
+                <div class="matches">
+                    <h2>Matches</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Opponent</th>
+                                <th>Rating</th>
+                                <th>Result</th>
+                            </tr>
+                        </thead>
+
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </content>
+
+            <footer>
+                <button id="user"></button>
+            </footer>
         </div>
 
         <div class="settings hidden">
