@@ -408,9 +408,9 @@ class TetrisHUD {
     }
 
     setNextPieces(pieces) {
-        for (let i = 0; i < this.#nextElements.length; i++) {
-            const element = this.#nextElements[i]
-            const piece = pieces[i]
+        for (const index in this.#nextElements) {
+            const element = this.#nextElements[index]
+            const piece = pieces[index]
 
             element.replaceChildren()
 
@@ -525,7 +525,6 @@ class Tetris extends Board {
     }
 
     #newPiece() {
-
         if (this.#game_over) {
             return
         }
@@ -637,28 +636,12 @@ class Tetris extends Board {
     }
 
     #fillNextPieces() {
-        while (this.#next_pieces.length < Tetris.PIECE_PREVIEW_SIZE - 1) {
-            if (this.#piece_bag.length <= Tetris.PIECE_PREVIEW_SIZE) {
-                const pieces = Piece.piecesNames().map(x => new Piece(x))
+        while (this.#next_pieces.length < Tetris.PIECE_PREVIEW_SIZE) {
+            const pieces = Piece.piecesNames()
+                                .map(piece => new Piece(piece))
+                                .filter(piece => piece.piece !== this.#next_pieces[this.#next_pieces.length -1]?.piece)
 
-                let new_bag = []
-
-                new_bag.push(...pieces)
-                new_bag.push(...pieces)
-                new_bag.push(...pieces)
-
-                shuffle(new_bag, this.#random)
-                this.#piece_bag.push(...new_bag)
-            }
-
-            const next_index = this.#piece_bag.findIndex(
-                piece => piece.piece !== this.#last_piece_name
-            )
-
-            const next_piece = this.#piece_bag.splice(next_index, 1)[0]
-
-            this.#next_pieces.push(next_piece)
-            this.#last_piece_name = next_piece.piece
+            this.#next_pieces.push(pieces[Math.floor(this.#random() * pieces.length)])
         }
     }
 
