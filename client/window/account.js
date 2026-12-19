@@ -61,7 +61,7 @@ async function accountLoad() {
     const {solo_matches, versus_matches} = response_json
 
     const matches_played = versus_matches.length
-    const current_elo = versus_matches[0].rating + versus_matches[0].result
+    const current_elo = (versus_matches[0]?.rating + versus_matches[0]?.result) || 0
     const maximum_elo = versus_matches.reduce((accumulator, object) => object.rating > accumulator ? object.rating : accumulator, 0)
     const solo_record = solo_matches.reduce((accumulator, object) => object.score > accumulator ? object.score : accumulator, 0)
 
