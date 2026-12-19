@@ -3,13 +3,30 @@
     padding: 0;
 }
 
+body {
+    height: 100vh;
+
+    > div {
+        height: 100%;
+    }
+}
+
 .hidden {
     display: none !important;
 }
 
+div.login {
+    header {
+
+    }
+
+    content {
+
+    }
+}
+
 div.main-menu {
     display: grid;
-    height: 100vh;
 
     grid-template-rows: 5% 90% 5%;
     grid-template-areas:
@@ -18,7 +35,7 @@ div.main-menu {
         "ft ft ft"
     ;
 
-    div.top-section {
+    header {
         grid-area: hd;
         display: grid;
 
@@ -48,7 +65,7 @@ div.main-menu {
         }
     }
 
-    div.middle-section {
+    content {
         grid-area: ct;
         display: flex;
 
@@ -56,7 +73,7 @@ div.main-menu {
 
     }
 
-    div.bottom-section {
+    footer {
         grid-area: ft;
         display: flex;
         justify-content: space-between;
@@ -68,33 +85,33 @@ div.main-menu {
             align-items: center;
 
             font-size: 1em;
+
+            &::before {
+                display: inline-block;
+
+                content: "";
+                background-color: black;
+                mask-image: url(images/user.svg);
+                mask-size: 100%;
+
+                width: 3em;
+                height: 3em;
+
+                margin-right: 1em;
+            }
         }
 
-        button#user::before {
+        button#settings::before {
             display: inline-block;
 
             content: "";
             background-color: black;
-            mask-image: url(images/user.svg);
+            mask-image: url(images/settings.svg);
             mask-size: 100%;
 
             width: 3em;
             height: 3em;
-
-            margin-right: 1em;
         }
-    }
-
-    button#settings::before {
-        display: inline-block;
-
-        content: "";
-        background-color: black;
-        mask-image: url(images/settings.svg);
-        mask-size: 100%;
-
-        width: 3em;
-        height: 3em;
     }
 }
 
@@ -155,6 +172,69 @@ div.rankings {
                         padding-left: 1em;
                     }
                 }
+            }
+        }
+    }
+}
+
+div.account {
+    display: grid;
+
+    grid-template-rows: 5% 90% 5%;
+
+    header {
+        button#go-back::before {
+            display: inline-block;
+
+            content: "";
+            background-color: black;
+            mask-image: url(images/arrow_back.svg);
+            mask-size: 100%;
+
+            width: 3em;
+            height: 3em;
+        }
+    }
+
+    content {
+        display: flex;
+        justify-content: space-around;
+        text-align: center;
+
+        div.matches {
+            table {
+                td.game-won {
+                    color: green;
+                }
+
+                td.game-loss {
+                    color: red;
+                }
+            }
+        }
+    }
+
+    footer {
+        button#user {
+            display: flex;
+
+            justify-content: center;
+            align-items: center;
+
+            font-size: 1em;
+
+            &::before {
+                display: inline-block;
+
+                content: "";
+                background-color: black;
+                mask-image: url(images/user.svg);
+                mask-size: 100%;
+
+                width: 3em;
+                height: 3em;
+
+                margin-right: 1em;
             }
         }
     }

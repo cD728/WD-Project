@@ -110,7 +110,7 @@ function verifyUserToken(token) {
 
     const token_data = JSON.parse(Buffer.from(token_encoded, 'base64').toString('utf8'))
 
-    if (Date.now() >= token_data.token_expiration_date && Date.now() >= token_data.refresh_expiration_date) {
+    if (Date.now() >= token_data.token_expiration_date || Date.now() >= token_data.refresh_expiration_date) {
         return {
             err: "Token Expired"
         }
@@ -207,14 +207,11 @@ async function handleRegister(_, response, _, _, data) {
         return
     }
 
-    let {insertedId} = await users_collection.insertOne({
+    await users_collection.insertOne({
         username,
         password: hashPassword(password),
         settings: DEFAULT_USER_SETTINGS
     })
-
-    const rankings_collection = client.db(DATABASE).collection("rankings")
-    await rankings_collection.insertOne({user_id: insertedId, solo: null, versus: null})
 
     response.writeHead(200, {'Content-Type': 'application/json'})
             .end(JSON.stringify({
@@ -261,6 +258,117 @@ async function handleMe(request, response, _, _, _) {
             .end(JSON.stringify({
                 status_code: 200,
                 ...result
+    }))
+}
+
+async function handleMeStats(request, response, url, method, data) {
+    const user_token = request.headers.authorization
+
+    const {err, token_data} = verifyUserToken(user_token)
+
+    if (err !== undefined) {
+        response.writeHead(200, {'Content-Type': 'application/json'})
+            .end(JSON.stringify({
+                message: err,
+                status_code: 401
+        }))
+
+        return
+    }
+
+    const user_id = new mongodb.ObjectId(token_data.user_id)
+
+    const solo_rankings_collection = client.db(DATABASE).collection("solo_matches")
+    const solo_matches = await solo_rankings_collection.find({
+        player_id: user_id
+    }, {
+        sort: {
+            date: -1
+        },
+        projection: {
+            _id: 0,
+            score: 1,
+            level: 1,
+            time: 1
+        }
+    }).toArray()
+
+    const versus_rankings_collection = client.db(DATABASE).collection("versus_matches")
+    const versus_matches = await versus_rankings_collection.aggregate([{
+        $match: {
+            $or: [{
+                "player0.id": user_id
+            },{
+                "player1.id": user_id
+            }]
+        }
+    }, {
+        $sort: {
+            date: -1
+        }
+    }, {
+        $replaceRoot: {
+            newRoot: {
+                $mergeObjects: [{
+                    $cond: {
+                        if: {
+                            $eq: [
+                                "$player0.id",
+                                user_id
+                            ]
+                        },
+                        then: {
+                            opponent_id: "$player1.id",
+                            rating: "$player0.elo",
+                            result: "$player0.result"
+                        },
+                        else: {
+                            opponent_id: "$player0.id",
+                            rating: "$player1.elo",
+                            result: "$player1.result"
+                        }
+                    }
+                },
+                    "$$ROOT"
+                ]
+            }
+        }
+    }, {
+        $lookup: {
+            from: "users",
+            localField: "opponent_id",
+            foreignField: "_id",
+            as: "user"
+        }
+    }, {
+        $replaceRoot: {
+            newRoot: {
+                $mergeObjects: [{
+                    opponent: {
+                        $arrayElemAt: [
+                            "$user.username",
+                            0
+                        ]
+                    }
+                },
+                    "$$ROOT"
+                ]
+            }
+        }
+    }, {
+        $project: {
+            _id: 0,
+            opponent: 1,
+            rating: 1,
+            result: 1
+        }
+    }]).toArray()
+
+    response.writeHead(200, {'Content-Type': 'application/json'})
+            .end(JSON.stringify({
+                status_code: 200,
+                solo_matches,
+                versus_matches
     }))
 }
 
@@ -341,7 +449,7 @@ async function handleRankings(request, response, url, method, data) {
     const solo_rankings = await rankings_collection.aggregate([{
         $match: {
             solo: {
-                $ne: null
+                $exists: true
             }
         }
     }, {
@@ -377,7 +485,7 @@ async function handleRankings(request, response, url, method, data) {
     const versus_rankings = await rankings_collection.aggregate([{
         $match: {
             versus: {
-                $ne: null
+                $exists: true
             }
         }
     }, {
@@ -432,6 +540,10 @@ const router = {
         method: "GET",
         function: handleMe,
     },
+    "/api/me/stats/": {
+        method: "GET",
+        function: handleMeStats,
+    },
     "/api/refresh/": {
         method: "GET",
         function: handleRefresh,
@@ -443,7 +555,7 @@ const router = {
     "/api/rankings/": {
         method: "GET",
         function: handleRankings,
-    }
+    },
 }
 
 const server = http.createServer((request, response) => {
