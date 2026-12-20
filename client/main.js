@@ -1,7 +1,7 @@
 const { app, BrowserWindow, net, ipcMain } = require('electron')
 const path = require('path')
 
-const SERVER = process.env.SERVER || "http://localhost:3000"
+const SERVER = process.env.SERVER || "localhost:3000"
 
 let window = undefined
 
@@ -9,7 +9,7 @@ async function fetch(_, path, options) {
     let result = undefined
 
     try {
-        result = await net.fetch(SERVER + path, options)
+        result = await net.fetch("http://" + SERVER + path, options)
     } catch {
         return
     }
@@ -19,6 +19,10 @@ async function fetch(_, path, options) {
     }
 
     return await result.json()
+}
+
+function getServer() {
+    return SERVER
 }
 
 function createWindow() {
@@ -41,6 +45,7 @@ function createWindow() {
 
 app.whenReady().then(() => {
     ipcMain.handle('fetch', fetch)
+    ipcMain.handle('getServer', getServer)
 
     createWindow()
 

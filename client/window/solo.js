@@ -1,18 +1,16 @@
 let socket = undefined
 let tetris = undefined
 
-function soloLoad() {
-    // Create WebSocket connection.
-    socket = new WebSocket(`ws://localhost:3000/?token=${localStorage.getItem('user_token')}`);
+async function soloLoad() {
+    const hostname = await electron.getServer()
+    socket = new WebSocket(`ws://${hostname}/?token=${localStorage.getItem('user_token')}`);
 
-    // Connection opened
     socket.addEventListener("open", (event) => {
         socket.send(JSON.stringify({
             game: "solo",
         }));
     });
 
-    // Listen for messages
     socket.addEventListener("message", (event) => {
         let message_json = undefined
         try {

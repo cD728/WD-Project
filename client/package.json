@@ -6,7 +6,7 @@
   "main": "main.js",
   "scripts": {
     "debug": "pnpm electron .",
-      "start": "SERVER=http://web-dev-grupo15.dei.uc.pt:3000 pnpm electron ."
+      "start": "SERVER=web-dev-grupo15.dei.uc.pt:3000 pnpm electron ."
   },
   "keywords": [],
   "author": "",
