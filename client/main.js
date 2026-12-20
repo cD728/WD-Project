@@ -41,6 +41,7 @@ function createWindow() {
 
 app.whenReady().then(() => {
     ipcMain.handle('fetch', fetch)
+
     createWindow()
 
     app.on('activate', () => {

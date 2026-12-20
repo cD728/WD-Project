@@ -34,7 +34,7 @@ async function mainMenuLoad() {
     }
 }
 
-function main() {
+async function main() {
     let quit_button = document.querySelector(`${MAIN_MENU_SELECTOR} button#quit`)
 
     let solo_button = document.querySelector(`${MAIN_MENU_SELECTOR} button#solo`)
