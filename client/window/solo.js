@@ -32,8 +32,6 @@ async function soloLoad() {
                 return
             }
 
-            console.log(message_json)
-
             if (message_json.message === "Game over") {
                 console.log(message_json)
 
