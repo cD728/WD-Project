@@ -39,7 +39,7 @@ div.cube-background {
     perspective: 900px;
 
     background:
-        radial-gradient(circle at center, rgba(230, 0, 230, 0.35), transparent 55%),
+        radial-gradient(circle at center, rgba(130, 0, 130, 0.35), transparent 75%),
         linear-gradient(135deg, #070007, #250025 50%, #050005);
 
     div.cube-background-grid {
@@ -94,7 +94,7 @@ div.cube-background {
                 backface-visibility: hidden;
             
                 &.front {
-                    background: linear-gradient(145deg, #ff3dec, #b000aa);
+                    background: linear-gradient(145deg, rgba(75, 0, 75), rgba(75, 0, 75));
                     transform: translateZ(calc(var(--cube-size) / 2));
                 }
             
@@ -150,12 +150,81 @@ div.cube-background {
 }
 
 div.login {
-    header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 
+    min-height: 100vh;
+    width: 100%;
+
+    color: white;
+    font-family: Arial, sans-serif;
+
+    header {
+        padding-top: 12px;
+
+        h1 {
+            margin: 0;
+            font-size: 50px;
+            font-weight: normal;
+        }
     }
 
-    content {
+    .login-content {
+        width: 100%;
+        margin-top: 190px;
 
+        form {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 38px 50px;
+
+            width: min(420px, calc(100% - 40px));
+            margin: 0 auto;
+
+            input {
+                grid-column: 1 / -1;
+                box-sizing: border-box;
+                height: 44px;
+
+                border: none;
+                border-radius: 7px;
+                background: #302a2e;
+
+                color: white;
+                font-size: 18px;
+                text-align: center;
+
+                &::placeholder {
+                    color: #ddd;
+                }
+
+                &:focus {
+                    outline: 2px solid #8a638d;
+                }
+            }
+
+            button {
+                height: 83px;
+                border: none;
+                border-radius: 7px;
+
+                background: #302a2e;
+                color: white;
+
+                font-size: 20px;
+                cursor: pointer;
+
+                &:hover {
+                    background: #41383e;
+                }
+            }
+        }
+
+        #login_log {
+            margin-top: 15px;
+            text-align: center;
+        }
     }
 }
 
