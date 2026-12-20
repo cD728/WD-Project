@@ -93,10 +93,15 @@ async function handlePostRegister({ response, post_data, db }) {
         return
     }
 
-    await users_collection.insertOne({
+    const result = await users_collection.insertOne({
         username,
         password: hashPassword(password),
         settings: DEFAULT_USER_SETTINGS
+    })
+
+    const rankings_collection = db.collection("rankings")
+    await rankings_collection.insertOne({
+        user_id: result.insertedId
     })
 
     response.writeHead(200, {'Content-Type': 'application/json'})

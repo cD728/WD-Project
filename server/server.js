@@ -57,7 +57,7 @@ websocket.on('connection', (websocket, request, token_data) => {
 
     websocket.on('error', console.error)
 
-    websocket.on('message', (buffer) => {
+    websocket.on('message', async (buffer) => {
         const message = buffer.toString()
 
         let message_json = undefined
@@ -140,7 +140,7 @@ websocket.on('connection', (websocket, request, token_data) => {
                 websocket.close()
 
                 const solo_matches_collection = db.collection("solo_matches")
-                solo_matches_collection.insertOne({
+                await solo_matches_collection.insertOne({
                     player_id: new ObjectId(token_data.user_id),
                     lines: -1,
                     level: tetris.level,
@@ -150,15 +150,16 @@ websocket.on('connection', (websocket, request, token_data) => {
                 })
 
                 const rankings_collection = db.collection("rankings")
-                rankings_collection.updateOne({
+                const result = await rankings_collection.updateOne({
                     user_id: new ObjectId(token_data.user_id),
                     $or: [{
                         solo: {
                             $exists: false
-                        }},{
-                            solo: {
-                                $lt: tetris.score
-                            }
+                        }
+                    },{
+                        solo: {
+                            $lt: tetris.score
+                        }
                     }]
                 }, {
                     $set: {
