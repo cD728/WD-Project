@@ -1,13 +1,147 @@
 * {
     margin: 0;
     padding: 0;
+    box-sizing:border-box; /* wth is border box and why do we need to change it in the * section */
 }
+
+html,
+body {
+    min-height: 100%;
+} /*why was this added??*/
 
 body {
     height: 100vh;
+    background: #050005;
+    color: white;
+    isolation: isolate;
 
     > div {
         height: 100%;
+    }
+
+    > div:not(.cube-background) {
+        position: relative;
+        z-index: 1;
+    } /* makes the background stay in the background, more news at 5 */
+}
+
+div.cube-background {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+
+    height: 100vh;
+    width: 100vw;
+
+    overflow: hidden;
+    pointer-events: none;
+
+    perspective: 900px;
+
+    background:
+        radial-gradient(circle at center, rgba(230, 0, 230, 0.35), transparent 55%),
+        linear-gradient(135deg, #070007, #250025 50%, #050005);
+
+    div.cube-background-grid {
+        --cube-size: 170px;
+        --cube-gap: 5px;
+
+
+        position: absolute;
+        inset: 0;
+
+        display: grid;
+        grid-template-columns: repeat(var(--columns), var(--cube-size));
+        grid-template-rows: repeat(var(--rows), var(--cube-size));
+
+        gap: var(--cube-gap);
+
+        justify-content: center;
+        align-content: center;
+
+        transform-style: preserve-3d;
+
+        /*
+            Keep this subtle at first.
+            Too much rotation can make debugging harder.
+        */
+        transform: rotateX(4deg) rotateY(-4deg);
+
+        div.background-cube {
+            position: relative;
+
+            width: var(--cube-size);
+            height: var(--cube-size);
+
+            transform-style: preserve-3d;
+
+            animation: backgroundCubeMove
+                var(--animation-duration)
+                ease-in-out
+                infinite
+                alternate;
+
+            animation-delay: var(--animation-delay);
+
+            span.background-cube-face {
+                position: absolute;
+                inset: 0;
+            
+                display: block;
+
+                opacity: var(--cube-opacity);
+                border: 1px solid rgba(255, 180, 255, 0.3);
+                backface-visibility: hidden;
+            
+                &.front {
+                    background: linear-gradient(145deg, #ff3dec, #b000aa);
+                    transform: translateZ(calc(var(--cube-size) / 2));
+                }
+            
+                &.back {
+                    background: #210021;
+                    transform: rotateY(180deg) translateZ(calc(var(--cube-size) / 2));
+                }
+            
+                &.right {
+                    background: linear-gradient(90deg, #8a008a, #160016);
+                    transform: rotateY(90deg) translateZ(calc(var(--cube-size) / 2));
+                }
+            
+                &.left {
+                    background: linear-gradient(270deg, #8a008a, #160016);
+                    transform: rotateY(-90deg) translateZ(calc(var(--cube-size) / 2));
+                }
+            
+                &.top {
+                    background: linear-gradient(180deg, #df22d4, #310031);
+                    transform: rotateX(90deg) translateZ(calc(var(--cube-size) / 2));
+                }
+            
+                &.bottom {
+                    background: linear-gradient(0deg, #620062, #080008);
+                    transform: rotateX(-90deg) translateZ(calc(var(--cube-size) / 2));
+                }
+            }
+        }
+    }
+}
+
+@keyframes backgroundCubeMove {
+    from {
+        /*opacity: var(--cube-opacity);*/
+        transform:
+            translateZ(var(--start-depth))
+            rotateX(var(--cube-rotate-x))
+            rotateY(var(--cube-rotate-y));
+    }
+
+    to {
+        /*opacity: var(--cube-opacity);*/
+        transform:
+            translateZ(var(--end-depth))
+            rotateX(var(--cube-rotate-x))
+            rotateY(var(--cube-rotate-y));
     }
 }
 
