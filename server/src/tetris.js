@@ -312,7 +312,8 @@ class Tetris extends Board {
     static INITIAL_DROP_DELTA = 700
 
     #active_piece = undefined
-    #random = undefined
+    #random_pieces = undefined
+    #random_holes
     #score = 0
     #last_placement_cleared_line = false
     #next_pieces = []
@@ -326,11 +327,12 @@ class Tetris extends Board {
     constructor(seed) {
         super()
 
-        this.#random = random(seed)
+        this.#random_pieces = random(seed)
+        this.#random_holes = random(seed)
         this.#newPiece()
     }
 
-    #drawGhost() {
+    drawGhost() {
         const top_left_position_copy = this.#active_piece.top_left_position.slice()
         this.#deletePiece()
 
@@ -389,7 +391,7 @@ class Tetris extends Board {
         this.playfield.shift()
 
         // Choose a random column for the empty gap.
-        const hole = Math.floor(this.#random() * Board.COLUMN_SIZE)
+        const hole = Math.floor(this.#random_holes() * Board.COLUMN_SIZE)
 
         // Create the garbage row.
         const garbage_row = []
@@ -456,7 +458,7 @@ class Tetris extends Board {
                                 .map(piece => new Piece(piece))
                                 .filter(piece => piece.piece !== this.#next_pieces[this.#next_pieces.length -1]?.piece)
 
-            this.#next_pieces.push(pieces[Math.floor(this.#random() * pieces.length)])
+            this.#next_pieces.push(pieces[Math.floor(this.#random_pieces() * pieces.length)])
         }
     }
 
@@ -546,7 +548,7 @@ class Tetris extends Board {
     }
 
 
-    rotatePieceLeft() {
+    rotateLeft() {
         if (this.#game_over) return
 
         this.#deletePiece()
@@ -565,7 +567,7 @@ class Tetris extends Board {
 
 
 
-    rotatePieceRight() {
+    rotateRight() {
         if (this.#game_over) return
 
         this.#deletePiece()
@@ -629,6 +631,8 @@ class Tetris extends Board {
     }
 
     hardDrop() {
+        this.drawGhost()
+
         if (this.#game_over) return
 
         this.#deletePiece()
@@ -700,15 +704,21 @@ class Tetris extends Board {
 
     #endGame() {
         this.#game_over = true
+    }
 
-        console.log("Game Over")
+    get game_over() {
+        return this.#game_over
+    }
+
+    get score() {
+        return this.#score
+    }
+
+    get level() {
+        return this.#level
     }
 }
 
-
-function tetris_load() {
-    tetris = new Tetris(123)
-    console.log(tetris.serializeBoard())
+module.exports = {
+    Tetris
 }
-
-tetris_load()

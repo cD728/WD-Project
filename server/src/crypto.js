@@ -66,18 +66,19 @@ function createUserToken(user_id, token_expiration) {
         token_expiration_date
     }
 
-    const token_encoded = Buffer.from(JSON.stringify(token_data)).toString('base64')
+    const token_encoded = Buffer.from(JSON.stringify(token_data)).toString('base64url')
     const hmac = crypto.createHmac(HMAC_ALGORITHM, HMAC_SECRET)
 
     hmac.update(token_encoded)
 
-    const token_signature = hmac.digest('base64')
+    const token_signature = hmac.digest('base64url')
 
     return token_encoded + "." + token_signature
 }
 
 function verifyUserToken(token) {
     const [token_encoded, token_signature] = token.split(".")
+
 
     if (token_signature === undefined) {
         return {
@@ -89,13 +90,13 @@ function verifyUserToken(token) {
 
     hmac.update(token_encoded)
 
-    if (!crypto.timingSafeEqual(hmac.digest(), Buffer.from(token_signature, 'base64'))) {
+    if (!crypto.timingSafeEqual(hmac.digest(), Buffer.from(token_signature, 'base64url'))) {
         return {
             err: "Invalid Token"
         }
     }
 
-    const token_data = JSON.parse(Buffer.from(token_encoded, 'base64').toString('utf8'))
+    const token_data = JSON.parse(Buffer.from(token_encoded, 'base64url').toString('utf8'))
 
     if (Date.now() >= token_data.token_expiration_date || Date.now() >= token_data.refresh_expiration_date) {
         return {

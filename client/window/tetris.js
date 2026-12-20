@@ -311,6 +311,19 @@ class Board {
             this.table.appendChild(row_element)
         }
     }
+
+    serializeBoard() {
+        let serialized_table = []
+        for (const row of this.playfield) {
+            let serialized_row = []
+            for (const cell of row) {
+                serialized_row.push(cell.block)
+            }
+            serialized_table.push(serialized_row)
+        }
+
+        return serialized_table
+    }
 }
 
 class TetrisHUD {
@@ -458,11 +471,13 @@ class Tetris extends Board {
     #can_hold = true
     #level = 1
     #total_lines = 0
+    #web_socket = undefined
 
 
-    constructor(table, seed) {
+    constructor(table, seed, web_socket) {
         super(table)
 
+        this.#web_socket = web_socket
         this.#hud = new TetrisHUD()
         this.#hud.start()
 
@@ -474,9 +489,9 @@ class Tetris extends Board {
             //console.log(event)
 
             if (event.code === "KeyZ") {
-                this.rotatePieceRight()
+                this.rotateRight()
             } else if (event.code === "ArrowUp") {
-                this.rotatePieceLeft()
+                this.rotateLeft()
             } else if (event.code === "ArrowLeft") {
                 this.moveLeft()
             } else if (event.code === "ArrowRight") {
@@ -673,6 +688,11 @@ class Tetris extends Board {
 
         this.#can_hold = false
         this.#hud.setHeldPiece(this.#held_piece)
+
+        this.#web_socket.send(JSON.stringify({
+            move: "holdPiece",
+            board: this.#drawGhost() || this.serializeBoard()
+        }))
     }
 
     
@@ -732,7 +752,7 @@ class Tetris extends Board {
     }
 
     
-    rotatePieceLeft() {
+    rotateLeft() {
         if (this.#game_over) return
 
         this.#deletePiece()
@@ -747,11 +767,16 @@ class Tetris extends Board {
             piece_positions_length
 
         this.#placePiece(true, old_rotation)
+
+        this.#web_socket.send(JSON.stringify({
+            move: "rotateLeft",
+            board: this.#drawGhost() || this.serializeBoard()
+        }))
     }
 
 
 
-    rotatePieceRight() {
+    rotateRight() {
         if (this.#game_over) return
         
         this.#deletePiece()
@@ -765,6 +790,11 @@ class Tetris extends Board {
             (old_rotation + 1) % piece_positions_length
 
         this.#placePiece(true, old_rotation)
+
+        this.#web_socket.send(JSON.stringify({
+            move: "rotateRight",
+            board: this.#drawGhost() || this.serializeBoard()
+        }))
     }
 
 
@@ -780,6 +810,11 @@ class Tetris extends Board {
             this.#active_piece.top_left_position[1] = temp
             this.#placePiece()
         }
+
+        this.#web_socket.send(JSON.stringify({
+            move: "moveLeft",
+            board: this.#drawGhost() || this.serializeBoard()
+        }))
     }
 
     moveRight() {
@@ -794,6 +829,11 @@ class Tetris extends Board {
             this.#active_piece.top_left_position[1] = temp
             this.#placePiece()
         }
+
+        this.#web_socket.send(JSON.stringify({
+            move: "moveRight",
+            board: this.#drawGhost() || this.serializeBoard()
+        }))
     }
 
     moveDown() {
@@ -814,6 +854,11 @@ class Tetris extends Board {
             this.#can_hold = true
             this.#newPiece()
         }
+
+        this.#web_socket.send(JSON.stringify({
+            move: "moveDown",
+            board: this.#drawGhost() || this.serializeBoard()
+        }))
     }
 
     hardDrop() {
@@ -827,6 +872,11 @@ class Tetris extends Board {
 
         this.#can_hold = true
         this.#newPiece()
+
+        this.#web_socket.send(JSON.stringify({
+            move: "hardDrop",
+            board: this.#drawGhost() || this.serializeBoard()
+        }))
     }
 
     #checkIfLinesDone() {
@@ -900,21 +950,5 @@ class Tetris extends Board {
         this.#hud.stop()
 
         clearInterval(this.#interval_id)
-
-        console.log("Game Over")
     }
-}
-
-let tetris = undefined
-
-function tetris_load() {
-    tetris = new Tetris(document.querySelector(".playfield"), 123)
-
-    document.querySelector("#garbage-button").onclick = () => {
-        tetris.addGarbageLine()
-    }
-}
-
-function tetris_unload() {
-    tetris.destroy()
 }
