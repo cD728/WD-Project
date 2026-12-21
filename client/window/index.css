@@ -466,17 +466,117 @@ div.account {
 }
 
 div.settings {
+    display: grid;
+    grid-template-rows: 15% 70% 15%;
+    width: 100%;
+    height: 100vh;
+    box-sizing: border-box;
+    overflow: hidden;
+    color: white;
+    font-family: Arial, sans-serif;
+
     header {
-        button#go-back::before {
-            display: inline-block;
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        align-items: center;
+        padding: 0 30px;
 
-            content: "";
-            background-color: black;
-            mask-image: url(images/arrow_back.svg);
-            mask-size: 100%;
+        button#go-back {
+            justify-self: start;
+            border: none;
+            background: transparent;
+            cursor: pointer;
 
-            width: 3em;
-            height: 3em;
+            &::before {
+                content: "";
+                display: block;
+                width: 3em;
+                height: 3em;
+                background: white;
+                mask: url(images/arrow_back.svg) center / contain no-repeat;
+            }
+        }
+
+        h1 {
+            grid-column: 2;
+            text-align: center;
+            font-size: 2.5em;
+            font-weight: normal;
+        }
+    }
+
+    content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 50px;
+
+        form {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 50px;
+        }
+
+        .volume-setting {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+                
+            &::before,
+            &::after {
+                content: "";
+                display: block;
+                width: 1.5em;
+                height: 1.5em;
+                background-color: white;
+                mask-size: contain;
+                mask-position: center;
+                mask-repeat: no-repeat;
+            }
+        
+            &::before {
+                mask-image: url(images/volume_low.svg);
+            }
+        
+            &::after {
+                mask-image: url(images/volume_high.svg);
+            }
+        
+            input {
+                width: 240px;
+                cursor: pointer;
+                accent-color: #b17acb;
+            }
+        }
+
+        .fullscreen-setting,
+        .theme-setting {
+            label {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                width: 165px;
+                height: 70px;
+                border-radius: 5px;
+                background: #302a2e;
+                color: white;
+                cursor: pointer;
+
+                &:hover {
+                    background: #41383e;
+                }
+
+                input {
+                    display: none;
+                }
+
+                &:has(input:checked) {
+                    outline: 2px solid #b17acb;
+                }
+            }
         }
     }
 }
