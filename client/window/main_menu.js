@@ -45,7 +45,7 @@ function main() {
     let setting_button = document.querySelector(`${MAIN_MENU_SELECTOR} button#settings`)
 
     solo_button.addEventListener("click", () => {
-        page.showPage("login")
+        page.showPage("tetris")
     })
 
     rankings_button.addEventListener("click", () => {
