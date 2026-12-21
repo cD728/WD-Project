@@ -48,6 +48,10 @@ async function main() {
         page.showPage("solo")
     })
 
+    versus_button.addEventListener("click", () => {
+        page.showPage("versus")
+    })
+
     rankings_button.addEventListener("click", () => {
         page.showPage("rankings")
     })
@@ -62,3 +66,4 @@ async function main() {
 }
 
 document.addEventListener("DOMContentLoaded", main)
+

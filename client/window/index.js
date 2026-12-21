@@ -96,6 +96,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     page.addPage("account", "div.account", accountLoad, accountUnload)
     page.addPage("settings", "div.settings", settingsLoad, settingsUnload)
     page.addPage("solo", "div.solo", soloLoad, soloUnload)
+    page.addPage("versus", "div.versus", versusLoad)
+    page.addPage("lobby", "div.lobby", lobbyLoad)
 
     if (localStorage.getItem("user_token") !== null) {
         page.showPage("main_menu")

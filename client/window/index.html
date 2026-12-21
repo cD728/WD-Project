@@ -15,6 +15,10 @@
         <script type="text/javascript" src="rankings.js"></script>
         <script type="text/javascript" src="account.js"></script>
         <script type="text/javascript" src="settings.js"></script>
+        <script type="text/javascript" src="versus.js"></script>
+        <script type="text/javascript" src="lobby.js"></script>
+
+
 
         <script type="text/javascript" src="tetris.js"></script>
     </head>
@@ -53,6 +57,43 @@
             </footer>
         </div>
 
+        <div class="versus hidden">
+            <header>
+                <button id="go-back"></button>
+                <h1>Versus</h1>
+            </header>
+        
+            <content>
+                <div class="create-lobby">
+                    <button id="create-lobby">Create Lobby</button>
+                </div>
+            
+                <div class="join-lobby">
+                    <input
+                        type="text"
+                        id="lobby-code"
+                        placeholder="Insert Lobby Code"
+                    >
+                    <button id="join-lobby">Join Lobby</button>
+                </div>
+            </content>
+        </div>
+
+        <div class="lobby hidden">
+            <header>
+                <button id="go-back"></button>
+                <h1>Lobby</h1>
+            </header>
+        
+            <div class="lobby-content">
+                <p class="waiting-message">Waiting for player to join...</p>
+            
+                <div class="lobby-code">
+                    <span>Lobby Code: <span id="code"></span></span>
+                    <button id="copy-code" title="Copy lobby code"></button>
+                </div>
+            </div>
+        </div>
         <div class="rankings hidden">
             <header>
                 <button id="go-back"></button>

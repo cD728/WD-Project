@@ -240,6 +240,161 @@ div.account {
     }
 }
 
+div.versus {
+    display: grid;
+    grid-template-rows: 10% 90%;
+    color: white;
+    font-family: Arial, sans-serif;
+
+    header {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        align-items: center;
+
+        button#go-back {
+            justify-self: start;
+            margin-left: 30px;
+
+            &::before {
+                content: "";
+                display: block;
+                width: 2em;
+                height: 2em;
+                background-color: white;
+                mask: url(images/arrow_back.svg) center / contain no-repeat;
+            }
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2em;
+            font-weight: normal;
+        }
+    }
+
+    content {
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+
+        button, input {
+            border: none;
+            border-radius: 6px;
+            background-color: #302a2e;
+            color: white;
+            font-family: inherit;
+            font-size: 1em;
+            padding: 15px 25px;
+        }
+
+        button {
+            cursor: pointer;
+
+            &:hover {
+                background-color: #41383e;
+            }
+        }
+
+        .join-lobby {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+
+            input {
+                width: 200px;
+                box-sizing: border-box;
+                text-align: center;
+
+                &::placeholder {
+                    color: #ddd;
+                }
+
+                &:focus {
+                    outline: 2px solid #8a638d;
+                }
+            }
+        }
+    }
+}
+
+div.lobby {
+    display: grid;
+    grid-template-rows: 10% 90%;
+    width: 100%;
+    height: 100%;
+    color: black;
+    font-family: Arial, sans-serif;
+
+    header {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        align-items: center;
+
+        button#go-back {
+            justify-self: start;
+            margin-left: 30px;
+
+            &::before {
+                content: "";
+                display: block;
+                width: 2em;
+                height: 2em;
+                background: black;
+                mask: url(images/arrow_back.svg);
+            }
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2em;
+            font-weight: normal;
+        }
+    }
+
+    .lobby-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 30px;
+
+        .waiting-message {
+            font-size: 1.2em;
+        }
+
+        .lobby-code {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.1em;
+
+            button#copy-code {
+                width: 1.5em;
+                height: 1.5em;
+                padding: 0;
+                border: none;
+                background: transparent;
+                cursor: pointer;
+
+                &::before {
+                    content: "";
+                    display: block;
+                    width: 100%;
+                    height: 100%;
+                    background: black;
+                    mask-image: url(images/copy.svg);
+                    mask-size: 100%;
+                }
+
+                &:hover {
+                    opacity: 0.7;
+                }
+            }
+        }
+    }
+}
+
 div.settings {
     header {
         button#go-back::before {
