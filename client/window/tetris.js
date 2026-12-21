@@ -910,9 +910,16 @@ let tetris = undefined
 function tetris_load() {
     tetris = new Tetris(document.querySelector(".playfield"), 123)
 
+    const back_button = document.querySelector(".tetris #go-back");
+
+    back_button.onclick = () => {
+        page.showPage("main_menu")
+    }
+
     document.querySelector("#garbage-button").onclick = () => {
         tetris.addGarbageLine()
     }
+
 }
 
 function tetris_unload() {
