@@ -404,62 +404,138 @@ div.rankings {
 
 div.account {
     display: grid;
+    grid-template-rows: 15% 70% 15%;
 
-    grid-template-rows: 5% 90% 5%;
+    width: 100%;
+    height: 100vh;
+    box-sizing: border-box;
+    overflow: hidden;
+
+    color: white;
+    font-family: Arial, sans-serif;
 
     header {
-        button#go-back::before {
-            display: inline-block;
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        align-items: center;
+        padding: 0 30px;
 
-            content: "";
-            background-color: black;
-            mask-image: url(images/arrow_back.svg);
-            mask-size: 100%;
+        button#go-back {
+            justify-self: start;
+            border: none;
+            background: transparent;
+            cursor: pointer;
 
-            width: 3em;
-            height: 3em;
+            &::before {
+                content: "";
+                display: block;
+                width: 3em;
+                height: 3em;
+                background: white;
+                mask: url(images/arrow_back.svg) center / contain no-repeat;
+            }
         }
     }
 
     content {
         display: flex;
-        justify-content: space-around;
-        text-align: center;
+        justify-content: center;
+        align-items: center;
+        gap: 8%;
 
-        div.matches {
+        .status,
+        .matches {
+            background: black;
+            padding: 20px;
+            box-sizing: border-box;
+            text-align: center;
+            height: 65%;
+        }
+
+        .status {
+            width: 25%;
+
+            h2 {
+                font-size: 2em;
+                font-weight: normal;
+                margin-bottom: 25px;
+            }
+
+            ul {
+                list-style: none;
+                display: flex;
+                flex-direction: column;
+                gap: 30px;
+
+                li {
+                    font-size: 1.1em;
+                }
+            }
+        }
+
+        .matches {
+            width: 40%;
+            overflow-y: auto;
+
+            h2 {
+                font-size: 2em;
+                font-weight: normal;
+                margin-bottom: 25px;
+            }
+
             table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 1.1em;
+
+                th,
+                td {
+                    padding: 15px 8px;
+                    text-align: center;
+                }
+
+                th {
+                    font-weight: normal;
+                    border-bottom: 1px solid #777;
+                }
+
+                tbody tr {
+                    border-bottom: 1px solid #333;
+                }
+
                 td.game-won {
-                    color: green;
+                    color: #39e600;
                 }
 
                 td.game-loss {
-                    color: red;
+                    color: #ff4545;
                 }
             }
         }
     }
 
     footer {
+        display: flex;
+        align-items: center;
+        padding: 0 30px;
+
         button#user {
             display: flex;
-
-            justify-content: center;
             align-items: center;
-
-            font-size: 1em;
+            border: none;
+            background: transparent;
+            color: white;
+            font-size: 1.5em;
+            cursor: pointer;
 
             &::before {
-                display: inline-block;
-
                 content: "";
-                background-color: black;
-                mask-image: url(images/user.svg);
-                mask-size: 100%;
-
+                display: inline-block;
                 width: 3em;
                 height: 3em;
-
                 margin-right: 1em;
+                background: white;
+                mask: url(images/user.svg) center / contain no-repeat;
             }
         }
     }
@@ -524,7 +600,7 @@ div.settings {
             align-items: center;
             justify-content: center;
             gap: 15px;
-                
+
             &::before,
             &::after {
                 content: "";
