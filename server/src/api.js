@@ -2,7 +2,7 @@ const { ObjectId } = require('mongodb')
 const { hashPassword, verifyPassword, createUserToken, verifyUserToken } = require('./crypto.js')
 
 const DEFAULT_USER_SETTINGS = {
-    volume: 50.0,
+    volume: 20.0,
     fullscreen: false,
     theme: "dark"
 }

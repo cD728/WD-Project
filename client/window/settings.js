@@ -9,7 +9,6 @@ let fullscreen_form = undefined
 let theme = undefined
 let theme_form = undefined
 
-let customColor = "#800080"
 let color_picker = undefined
 
 function applyTheme() {
@@ -20,14 +19,15 @@ function applyTheme() {
     } else if (theme === "dark") {
         color = "#000000"
     } else {
-        color = customColor
+        color = theme
     }
 
+    console.log(color)
     document.documentElement.style.setProperty("--background-color", color)
 }
 
 function updateColorPicker() {
-    color_picker.hidden = theme !== "custom"
+    color_picker.hidden = ['light', 'dark'].some(value => value === theme)
 }
 
 function main() {
@@ -39,7 +39,6 @@ function main() {
     const savedSettings = JSON.parse(localStorage.getItem("settings") || "{}")
 
     theme = savedSettings.theme ?? "dark"
-    customColor = localStorage.getItem("custom_theme_color") || "#800080"
 
     applyTheme()
 
@@ -60,14 +59,14 @@ function main() {
 
     theme_form.onchange = (event) => {
         if (event.target.name === "theme") {
-            theme = event.target.value
+            theme = ['light', 'dark'].some(value => value === event.target.value) ? event.target.name : "#800080"
             updateColorPicker()
             applyTheme()
         }
     }
 
     color_picker.oninput = () => {
-        customColor = color_picker.value
+        theme = color_picker.value
         applyTheme()
     }
 
@@ -83,8 +82,6 @@ function settingsLoad() {
     fullscreen = settings.fullscreen ?? false
     theme = settings.theme ?? "dark"
 
-    customColor = localStorage.getItem("custom_theme_color") || "#800080"
-
     volume_form.querySelector("input[type=range]").value = volume
 
     for (const radio of fullscreen_form.elements) {
@@ -95,7 +92,8 @@ function settingsLoad() {
         radio.checked = radio.value === theme
     }
 
-    color_picker.value = customColor
+    console.log(theme)
+    color_picker.value = ['dark', 'light'].some(value => value === theme) ? "#800080" : theme
 
     updateColorPicker()
     applyTheme()
@@ -104,9 +102,6 @@ function settingsLoad() {
 }
 
 async function settingsUnload() {
-
-    localStorage.setItem("custom_theme_color", customColor)
-
     const settings = JSON.stringify({
         volume,
         fullscreen,

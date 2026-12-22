@@ -565,7 +565,7 @@ function handleWebsocket (websocket, request, token_data, db) {
                             game_over: true,
                             level: tetris.level,
                             score: tetris.score,
-                            lines: tetris.local_lines
+                            lines: tetris.total_lines
                         }))
                     }
 
