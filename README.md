@@ -12,8 +12,7 @@ WDTetris is a multiplayer-capable Tetris desktop game built with **Electron**, H
 - [Requirements](#requirements)
 - [Running the application](#running-the-application)
 - [Server and database setup](#server-and-database-setup)
-- [Link to the live Node server hosted on the department's server]
-(#Link to the live Node server hosted on the department's server)
+- [Link to the live Node server hosted on the department's server](#link-to-the-live-node-server-hosted-on-the-departments-server)
 - [API usage](#api-usage)
 - [WebSocket usage](#WebSocket-usage)
 - [Contributions](#contributions)
