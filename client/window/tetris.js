@@ -489,7 +489,7 @@ class Tetris extends Board {
     #web_socket = undefined
 
 
-    constructor(table, selector, seed, web_socket) {
+    constructor(table, selector, seed, seed_holes, web_socket) {
         super(table)
 
         this.#web_socket = web_socket
@@ -497,7 +497,7 @@ class Tetris extends Board {
         this.#hud.start()
 
         this.#random_pieces = random(seed)
-        this.#random_holes = random(seed)
+        this.#random_holes = random(seed_holes)
         this.#newPiece()
         this.#drop_timer = performance.now()
 

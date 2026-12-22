@@ -69,7 +69,7 @@ function handleWebsocket (websocket, request, token_data, db) {
                     game_seed
                 }))
 
-                tetris = new Tetris(game_seed)
+                tetris = new Tetris(game_seed, game_seed)
                 time = Date.now()
             } else if (message_json.game === "versus") {
                 if (message_json.host === true) {
@@ -116,12 +116,14 @@ function handleWebsocket (websocket, request, token_data, db) {
                         const message_json = JSON.parse(data)
 
                         if (message_json.start === true) {
-                            tetris = new Tetris(on_going_versus_matches[lobby_code].seed)
+                            const seed = Math.floor(Math.random() * 2 ** 32)
+                            tetris = new Tetris(on_going_versus_matches[lobby_code].seed, seed)
                             time = Date.now()
 
                             websocket.send(JSON.stringify({
                                 status: 200,
                                 seed: on_going_versus_matches[lobby_code].seed,
+                                seed_holes: seed,
                                 opponent: on_going_versus_matches[lobby_code].joiner_username
                             }))
                         } else if (message_json.board !== undefined) {
@@ -156,8 +158,8 @@ function handleWebsocket (websocket, request, token_data, db) {
                             websocket.send(JSON.stringify({
                                 game_over: true,
                                 status: 200,
-                                host_elo,
-                                host_result,
+                                elo: host_elo,
+                                result: host_result,
                                 time_taken
                             }))
 
@@ -329,8 +331,8 @@ function handleWebsocket (websocket, request, token_data, db) {
                             websocket.send(JSON.stringify({
                                 game_over: true,
                                 status: 200,
-                                joiner_elo,
-                                joiner_result,
+                                elo: joiner_elo,
+                                result: joiner_result,
                                 time_taken
                             }))
 
@@ -366,12 +368,14 @@ function handleWebsocket (websocket, request, token_data, db) {
                         start: true
                     }))
 
-                    tetris = new Tetris(on_going_versus_matches[lobby_code].seed)
+                    const seed = Math.floor(Math.random() * 2 ** 32)
+                    tetris = new Tetris(on_going_versus_matches[lobby_code].seed, seed)
                     time = Date.now()
 
                     websocket.send(JSON.stringify({
                         status: 200,
                         seed: on_going_versus_matches[lobby_code].seed,
+                        seed_holes: seed,
                         opponent: on_going_versus_matches[lobby_code].host_username
                     }))
                 } else {
@@ -549,8 +553,8 @@ function handleWebsocket (websocket, request, token_data, db) {
                         websocket.send(JSON.stringify({
                             game_over: true,
                             status: 200,
-                            host_elo,
-                            host_result,
+                            elo: host_elo,
+                            result: host_result,
                             time_taken,
                         }))
 

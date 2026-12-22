@@ -58,19 +58,28 @@ let page = undefined
 const REFRESH_TOKEN_DELTA = 1 * 60 * 1000
 let refresh_token_timer = undefined
 
-function showPopup(title) {
+function showPopup(title, content) {
     const dialog = document.querySelector("dialog#dialog")
     const close = dialog.querySelector("button")
     dialog.querySelector("h2").textContent = title
+
+    if (content !== undefined) {
+        dialog.querySelector("p").textContent = content
+    }
+
     dialog.showModal()
 
     return new Promise((resolve, reject) => {
         dialog.oncancel = () => {
+            dialog.querySelector("h2").textContent = ""
+            dialog.querySelector("p").textContent = ""
             resolve()
         }
 
         close.onclick = () => {
             dialog.close()
+            dialog.querySelector("h2").textContent = ""
+            dialog.querySelector("p").textContent = ""
             resolve()
         }
     })
@@ -87,14 +96,13 @@ async function refreshToken() {
         })
 
         if (response_json === undefined) {
-            console.error("Unknown error occured")
+            await showPopup("Unknown error occured")
 
             return
         }
 
         if (response_json.status_code === 401) {
-            // TODO: maybe show pop up of this error
-            console.error(response_json.message)
+            await showPopup(response_json.message)
 
             page.showPage("login")
 

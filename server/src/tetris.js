@@ -324,11 +324,11 @@ class Tetris extends Board {
     #total_lines = 0
 
 
-    constructor(seed) {
+    constructor(seed_pieces, seed_holes) {
         super()
 
-        this.#random_pieces = random(seed)
-        this.#random_holes = random(seed)
+        this.#random_pieces = random(seed_pieces)
+        this.#random_holes = random(seed_holes)
         this.#newPiece()
     }
 

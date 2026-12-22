@@ -11,14 +11,13 @@ async function rankingsLoad() {
     })
 
     if (response_json === undefined) {
-        // TODO: maybe pop up
-        console.error("Unknown error occured")
+        await showPopup("Unknown error occured")
 
         return
     }
 
     if (response_json.status_code === 401) {
-        console.error(response_json.message)
+        await showPopup(response_json.message)
 
         page.showPage("login")
 

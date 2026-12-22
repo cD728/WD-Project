@@ -37,15 +37,13 @@ async function accountLoad() {
     })
 
    if (response_json === undefined) {
-        // TODO: maybe show pop up of this error
-        console.error("Unknown error occured")
+       await showPopup("Unknown error occured")
 
         return
     }
 
     if (response_json.status_code === 401) {
-        // TODO: maybe show pop up of this error
-        console.error(response_json.message)
+        await showPopup(response_json.message)
 
         page.showPage("login")
 

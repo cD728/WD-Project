@@ -8,9 +8,9 @@ function versusGameLoad() {
     versus_opponent_tetris = new Board(document.querySelector("div.versus-game div.opponent-game div.opponent-playfield"))
     versus_opponent_tetris.drawTable()
 
-    versus_tetris = new Tetris(document.querySelector("div.versus-game div.playfield"), "div.versus-game", versus_seed, versus_websocket)
+    versus_tetris = new Tetris(document.querySelector("div.versus-game div.playfield"), "div.versus-game", versus_seed, versus_seed_holes, versus_websocket)
 
-    versus_websocket.addEventListener("message", (event) => {
+    versus_websocket.addEventListener("message", async (event) => {
         let message_json = undefined
         try {
             message_json = JSON.parse(event.data)
@@ -30,18 +30,27 @@ function versusGameLoad() {
 
         if (message_json.game_over === true) {
             versus_tetris.endGame()
+
             console.log(message_json)
 
-            alert("popup")
+            const { elo, result, time_taken } = message_json
+
+            const { match_result, result_string } = result < 0 ? { match_result: "Game Lost", result_string: "Loss" } : { match_result: "Game Won", result_string: "Won" }
+
+            const minutes = Math.floor(time_taken / 60000)
+            const seconds = Math.floor((time_taken % 60000) / 1000)
+            const milliseconds = Math.floor(time_taken % 1000)
+            const time_string = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}.${String(milliseconds).padStart(3, "0")}`
+
+            await showPopup(match_result, `Elo: ${elo + result}\n${result_string}: ${result < 0 ? result : "+" + result.toString()}\nTime:${time_string}`)
 
             page.showPage('main_menu')
             return
         } else if (message_json.stop_game) {
             versus_tetris.endGame()
             versus_tetris = undefined
-            console.log("game stoped")
 
-            alert(1)
+            await showPopup("Match Stopped")
 
             page.showPage("versus")
             return

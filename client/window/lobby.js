@@ -12,6 +12,7 @@ function versusWebsocketMessage(event) {
     } else if (message_json.seed !== undefined) {
         versus_seed = message_json.seed
         versus_opponent = message_json.opponent
+        versus_seed_holes = message_json.seed_holes
 
         page.showPage("versus_game")
     }
@@ -31,6 +32,7 @@ async function lobbyLoad() {
     )
 
     back_button.onclick = () => {
+        versus_websocket.close()
         page.showPage("versus")
     }
 
@@ -46,7 +48,6 @@ async function lobbyLoad() {
     versus_websocket.addEventListener("message", versusWebsocketMessage)
 
     versus_websocket.addEventListener("close", () => {
-        console.log("goodbye")
     })
 
     copy_button.onclick = async () => {
