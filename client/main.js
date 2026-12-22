@@ -5,6 +5,10 @@ const SERVER = process.env.SERVER || "localhost:3000"
 
 let window = undefined
 
+ipcMain.on("close-app", () => {
+    app.quit()
+})
+
 async function fetch(_, path, options) {
     let result = undefined
 

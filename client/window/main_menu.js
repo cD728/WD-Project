@@ -44,6 +44,7 @@ async function main() {
     user_button = document.querySelector(`${MAIN_MENU_SELECTOR} button#user`)
     let setting_button = document.querySelector(`${MAIN_MENU_SELECTOR} button#settings`)
 
+
     solo_button.addEventListener("click", () => {
         page.showPage("solo")
     })
@@ -63,7 +64,10 @@ async function main() {
     setting_button.addEventListener("click", () => {
         page.showPage("settings")
     })
+
+    quit_button.addEventListener("click", () => {
+        window.electron.closeApp()
+    })
 }
 
 document.addEventListener("DOMContentLoaded", main)
-
