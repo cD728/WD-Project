@@ -131,3 +131,19 @@
         }
     }
 }
+
+.opponent-playfield {
+    display: inline-block;
+    border: 1px solid rgb(128, 128, 128);
+
+    .row {
+        display: flex;
+
+        .cell {
+            width: 1em;
+            height: 1em;
+            border: 1px solid rgb(208, 208, 208);
+            background-color: var(--color, rgb(38, 38, 38));
+        }
+    }
+}

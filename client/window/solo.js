@@ -28,7 +28,7 @@ async function soloLoad() {
         }
 
         if (tetris === undefined) {
-            tetris = new Tetris(document.querySelector(".playfield"), message_json.game_seed, socket)
+            tetris = new Tetris(document.querySelector("div.solo div.playfield"), "div.solo", message_json.game_seed, socket)
         } else {
             if (message_json.status !== 200) {
                 console.error(message_json.message)
@@ -36,7 +36,7 @@ async function soloLoad() {
                 return
             }
 
-            if (message_json.message === "Game over") {
+            if (message_json.game_over === true) {
                 console.log(message_json)
 
                 alert("popup")

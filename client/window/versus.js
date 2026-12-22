@@ -1,8 +1,24 @@
 const VERSUS_SELECTOR = "div.versus"
 
-let currentLobbyCode = "ABCD123"
+let versus_websocket = undefined
+let hostname = undefined
+let versus_seed = undefined
+let versus_opponent = undefined
 
-function versusLoad() {
+function versusWebsocketMessage(event) {
+    const message_json = JSON.parse(event.data)
+
+    if (message_json.seed !== undefined) {
+        versus_seed = message_json.seed
+        versus_opponent = message_json.opponent
+
+        page.showPage("versus_game")
+    }
+}
+
+async function versusLoad() {
+    hostname = await electron.getServer()
+
     const back_button = document.querySelector(
         `${VERSUS_SELECTOR} button#go-back`
     )
@@ -21,8 +37,6 @@ function versusLoad() {
 
     create_button.onclick = () => {
         console.log("Create lobby")
-        // TODO: Create lobby request
-        currentLobbyCode = "ABCD123"
 
         page.showPage("lobby")
     }
@@ -37,7 +51,23 @@ function versusLoad() {
             return
         }
 
-        console.log("Join lobby:", lobby_code)
-        // TODO: Join lobby request
+        versus_websocket = new WebSocket(`ws://${hostname}/?token=${localStorage.getItem('user_token')}`)
+
+        versus_websocket.addEventListener("open", () => {
+            versus_websocket.send(JSON.stringify({
+                game: "versus",
+                lobby_code
+            }))
+        })
+
+        versus_websocket.addEventListener("message", versusWebsocketMessage)
+
+        versus_websocket.addEventListener("close", () => {
+            versus_websocket = undefined
+        })
     }
+}
+
+function versusUnload() {
+    versus_websocket?.removeEventListener("message", versusWebsocketMessage)
 }

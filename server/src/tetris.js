@@ -313,7 +313,7 @@ class Tetris extends Board {
 
     #active_piece = undefined
     #random_pieces = undefined
-    #random_holes
+    #random_holes = undefined
     #score = 0
     #last_placement_cleared_line = false
     #next_pieces = []
@@ -376,46 +376,49 @@ class Tetris extends Board {
         }
     }
 
-    addGarbageLine() {
-        if (this.#game_over) return
-
-        // Remove the active piece before moving the board.
-        this.#deletePiece()
-
-        // Check whether shifting the board will push blocks off the top.
-        const topped_out = this.playfield[0].some(
-            cell => cell.block !== "Empty"
-        )
-
-        // Move every row up by one.
-        this.playfield.shift()
-
-        // Choose a random column for the empty gap.
+    garbageLine(lines) {
         const hole = Math.floor(this.#random_holes() * Board.COLUMN_SIZE)
 
-        // Create the garbage row.
-        const garbage_row = []
+        for (let i = 0; i < lines; i++) {
+            if (this.#game_over) return
 
-        for (let col = 0; col < Board.COLUMN_SIZE; col++) {
-            if (col === hole) {
-                garbage_row.push(new Cell())
-            } else {
-                garbage_row.push(new Cell("Garbage"))
+            // Remove the active piece before moving the board.
+            this.#deletePiece()
+
+            // Check whether shifting the board will push blocks off the top.
+            const topped_out = this.playfield[0].some(
+                cell => cell.block !== "Empty"
+            )
+
+            if (topped_out) {
+                this.#endGame()
+                break
             }
-        }
 
-        // Add the garbage row at the bottom.
-        this.playfield.push(garbage_row)
+            // Move every row up by one.
+            this.playfield.shift()
 
-        // Check whether the player has topped out.
-        if (topped_out) {
-            console.log("player lost")
-            return
-        }
+            // Create the garbage row.
+            const garbage_row = []
 
-        // Put the active piece back.
-        if (!this.#placePiece()) {
-            console.log("player lost")
+            for (let col = 0; col < Board.COLUMN_SIZE; col++) {
+                if (col === hole) {
+                    garbage_row.push(new Cell())
+                } else {
+                    garbage_row.push(new Cell("Garbage"))
+                }
+            }
+
+            // Add the garbage row at the bottom.
+            this.playfield.push(garbage_row)
+
+            this.#active_piece.top_left_position[0] = Math.max(0, this.#active_piece.top_left_position[0] - 1)
+
+            // Put the active piece back.
+            if (!this.#placePiece()) {
+                this.#endGame()
+                break
+            }
         }
     }
 
@@ -716,6 +719,10 @@ class Tetris extends Board {
 
     get level() {
         return this.#level
+    }
+
+    get total_lines() {
+        return this.#total_lines
     }
 }
 
