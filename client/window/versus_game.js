@@ -49,6 +49,8 @@ function versusGameLoad() {
             versus_opponent_tetris.deserializeBoard(message_json.opponent_board)
             versus_opponent_tetris.drawTable()
             return
+        } else if (message_json.send_garbage_lines === true) {
+            versus_tetris.garbageLine(message_json.lines)
         }
 
         console.log(message_json)

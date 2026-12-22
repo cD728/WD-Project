@@ -38,6 +38,7 @@ function handleWebsocket (websocket, request, token_data, db) {
     let lobby_code = undefined
     let host = false
     let temp_results = undefined
+    let last_total_lines = 0
 
     websocket.on('error', console.error)
 
@@ -242,6 +243,12 @@ function handleWebsocket (websocket, request, token_data, db) {
                                     versus: joiner_elo + joiner_result
                                 }
                             })
+                        } else if (message_json.send_garbage_lines === true) {
+                            websocket.send(JSON.stringify({
+                                status: 200,
+                                send_garbage_lines: message_json.send_garbage_lines,
+                                lines: message_json.lines
+                            }))
                         }
                     })
 
@@ -338,6 +345,12 @@ function handleWebsocket (websocket, request, token_data, db) {
                             }
 
                             websocket.close()
+                        } else if (message_json.send_garbage_lines === true) {
+                            websocket.send(JSON.stringify({
+                                status: 200,
+                                send_garbage_lines: message_json.send_garbage_lines,
+                                lines: message_json.lines
+                            }))
                         }
                     })
 
@@ -456,7 +469,7 @@ function handleWebsocket (websocket, request, token_data, db) {
                     return
                 }
             } else {
-                const {move, board} = message_json
+                const {move, lines, board} = message_json
 
                 if (move === "rotateLeft") {
                     tetris.rotateLeft()
@@ -475,7 +488,6 @@ function handleWebsocket (websocket, request, token_data, db) {
                 } else if (move === "garbageLine") {
                     tetris.garbageLine(lines)
                 }
-
 
                 const server_board = tetris.drawGhost() || tetris.serializeBoard()
 
@@ -499,6 +511,17 @@ function handleWebsocket (websocket, request, token_data, db) {
                 event.emit("update", JSON.stringify({
                     board: server_board
                 }))
+
+                if (tetris.total_lines > last_total_lines) {
+                    const lines = tetris.total_lines - last_total_lines
+
+                    event.emit("update", JSON.stringify({
+                        send_garbage_lines: true,
+                        lines
+                    }))
+
+                    last_total_lines = tetris.total_lines
+                }
 
                 if (tetris.game_over) {
                     const time_taken = Date.now() - time
