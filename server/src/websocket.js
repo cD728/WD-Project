@@ -524,7 +524,7 @@ function handleWebsocket (websocket, request, token_data, db) {
                         lines
                     }))
 
-                    last_total_lines = tetris.total_lines
+                    last_total_lines = tetris.total_lines_without_garbage
                 }
 
                 if (tetris.game_over) {
