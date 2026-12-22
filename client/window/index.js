@@ -58,6 +58,24 @@ let page = undefined
 const REFRESH_TOKEN_DELTA = 1 * 60 * 1000
 let refresh_token_timer = undefined
 
+function showPopup(title) {
+    const dialog = document.querySelector("dialog#dialog")
+    const close = dialog.querySelector("button")
+    dialog.querySelector("h2").textContent = title
+    dialog.showModal()
+
+    return new Promise((resolve, reject) => {
+        dialog.oncancel = () => {
+            resolve()
+        }
+
+        close.onclick = () => {
+            dialog.close()
+            resolve()
+        }
+    })
+}
+
 async function refreshToken() {
     if (["login", "solo", "versus-game"].some(value => value === page.currentPage)) return
 
