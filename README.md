@@ -8,11 +8,11 @@ WDTetris is a multiplayer-capable Tetris desktop game built with **Electron**, H
 - [Features](#features)
 - [Architecture](#architecture)
 - [How the client works](#how-the-client-works)
-- [Communication with the server](#communication-with-the-server)
 - [Requirements](#requirements)
 - [Running the application](#running-the-application)
 - [Server and database setup](#server-and-database-setup)
 - [API usage](#api-usage)
+- [WebSocket usage](#WebSocket-usage)
 - [Contributions](#contributions)
 
 ## Features
@@ -80,9 +80,6 @@ The main menu requests the current user's information. The account and rankings 
 
 Settings are loaded from the locally cached settings object and submitted to the server when the settings page is unloaded. The custom theme colour is currently stored separately in `localStorage` as `custom_theme_color` in the supplied client implementation. (CHANGE THIS LATEEEEEEEEEEER PLS)
 
-## Communication with the server
-
-
 ## Requirements
 
 - Node.js compatible with the project's Electron version.
@@ -143,7 +140,7 @@ The following image shows the collections we have in place and the relations bet
 
 ## Server setup 
 
-
+In the server folder found on the root of the project, is all the code that was necessary to implement our application. In it there is code to handle HTTP requests to our API, code to handle WebSocket requests for real-time communication of the state of the game and code to check if the user state of Tetris is valid.
 
 ## API usage
 
@@ -162,13 +159,29 @@ The endpoints provided by the server that are needed to give the current functio
   This endpoint gives the personal match statistics of the corresponding user token. 
 
 - /api/refresh/
-  This endpoint permits the user to refresh their token so that they can keep interacting with the server without being logout for inactivaty.
+  This endpoint permits the user to refresh their token so that they can keep interacting with the server without being logout for inactivity.
 
 - /api/me/settings/
   This endpoint permits a user to save their settings to the database.
 
 - /api/rankings/
   This endpoint returns the top 5 user of each game.
+
+## WebSocket usage
+
+In order to check in real-time that the user is not cheating and to be able to send the live stats of the opponent game we used WebSockets.
+
+In the WebSockets code there is three states handling a solo match, handling the host of a versus match and handling the joiner of a versus match.
+Although the three states have similar functionality in checking if the users board is valid, the versus states also check for cleared lines in order to send garbage lines to the opponent.
+In addition to that the initialization of the states is different.
+
+The solo state simply initiates their internal Tetris board and sends to the user the relevant seed to generate the pieces from.
+
+While the versus states have a different responsibility. The host versus creates the lobby code and sends it to the user, in addition to that it writes to a global resource so that the joiner can check if the lobby code is valid and with the shared resource there also comes a wait for the two states to emit events to one another in order to give updates on their users board or state of the game.
+
+When ending the game the states also work differently. The solo state simply when the games ends sends the user their game stats and stores it in the server.
+
+While in the versus states the host server is the one that saves the stats to the database. In order to do this their is a certain communication that needs to happen with the joiner state in order to ensure that the server has the correct data on the joiner stats of the game.
 
 ## Contributions
 
