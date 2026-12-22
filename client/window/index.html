@@ -17,8 +17,7 @@
         <script type="text/javascript" src="settings.js"></script>
         <script type="text/javascript" src="versus.js"></script>
         <script type="text/javascript" src="lobby.js"></script>
-
-
+        <script type="text/javascript" src="versus_game.js"></script>
 
         <script type="text/javascript" src="tetris.js"></script>
     </head>
@@ -94,6 +93,53 @@
                 </div>
             </div>
         </div>
+
+        <div class="versus-game hidden">
+            <link rel="stylesheet" href="tetris.css" type="text/css" media="screen" />
+
+            <div class="game-layout">
+                <div class="hud">
+                    <div class="hud-item hold">
+                        <span>Hold:</span>
+                        <div id="held-piece" class="preview-piece"></div>
+                    </div>
+
+                    <div class="hud-item score">
+                        <span>Score:</span>
+                        <span id="score">0</span>
+                    </div>
+
+                    <div class="hud-item level">
+                        <span>Level:</span>
+                        <span id="level">1</span>
+                    </div>
+                
+                    <div class="hud-item time">
+                        <span>Time:</span>
+                        <span id="time">00:00.000</span>
+                    </div>
+                </div>
+                
+                <div class="playfield"></div>
+
+                <div class="next-pieces">
+                    <h2>Next</h2>
+                                    
+                    <div id="next-0" class="preview-piece"></div>
+                    <div id="next-1" class="preview-piece"></div>
+                    <div id="next-2" class="preview-piece"></div>
+                    <div id="next-3" class="preview-piece"></div>
+                </div>            
+
+            </div>
+
+            <div class="opponent-game">
+                <h2></h2>
+                <div class="opponent-playfield">
+                </div>
+            </div>
+        </div>
+
         <div class="rankings hidden">
             <header>
                 <button id="go-back"></button>

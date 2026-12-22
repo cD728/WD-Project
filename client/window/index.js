@@ -59,7 +59,7 @@ const REFRESH_TOKEN_DELTA = 1 * 60 * 1000
 let refresh_token_timer = undefined
 
 async function refreshToken() {
-    if (["login", "solo"].some(value => value === page.currentPage)) return
+    if (["login", "solo", "versus-game"].some(value => value === page.currentPage)) return
 
     if (Date.now() >= refresh_token_timer) {
         response_json = await electron.fetch("/api/refresh", {
@@ -96,8 +96,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     page.addPage("account", "div.account", accountLoad, accountUnload)
     page.addPage("settings", "div.settings", settingsLoad, settingsUnload)
     page.addPage("solo", "div.solo", soloLoad, soloUnload)
-    page.addPage("versus", "div.versus", versusLoad)
-    page.addPage("lobby", "div.lobby", lobbyLoad)
+    page.addPage("versus", "div.versus", versusLoad, versusUnload)
+    page.addPage("lobby", "div.lobby", lobbyLoad, lobbyUnload)
+    page.addPage("versus_game", "div.versus-game", versusGameLoad)
 
     if (localStorage.getItem("user_token") !== null) {
         page.showPage("main_menu")

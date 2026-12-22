@@ -312,6 +312,14 @@ class Board {
         }
     }
 
+    deserializeBoard(board) {
+        for (const row in board) {
+            for (const cell in board[row]) {
+                this.playfield[row][cell] = new Cell(board[row][cell])
+            }
+        }
+    }
+
     serializeBoard() {
         let serialized_table = []
         for (const row of this.playfield) {
@@ -336,14 +344,15 @@ class TetrisHUD {
 
     #nextElements = []
 
-    constructor() {
-        this.#timeElement = document.querySelector("#time")
-        this.#scoreElement = document.querySelector("#score")
-        this.#levelElement = document.querySelector("#level")
+    constructor(selector) {
+        this.selector = selector
+        this.#timeElement = document.querySelector(selector + " #time")
+        this.#scoreElement = document.querySelector(selector + " #score")
+        this.#levelElement = document.querySelector(selector + " #level")
 
         for (let i = 0; i < 4; i++) {
             this.#nextElements.push(
-                document.querySelector(`#next-${i}`)
+                document.querySelector(`${selector} #next-${i}`)
             )
         }
     }
@@ -394,7 +403,7 @@ class TetrisHUD {
     }
 
     setHeldPiece(piece) {
-        const element = document.querySelector("#held-piece")
+        const element = document.querySelector(this.selector + " #held-piece")
         
         element.replaceChildren()
         
@@ -458,7 +467,8 @@ class Tetris extends Board {
     #interval_id = undefined
     #active_piece = undefined
     #piece_bag = []
-    #random = undefined
+    #random_pieces = undefined
+    #random_holes = undefined
     #drop_timer = undefined
     #drop_delta = 700
     #hud = undefined
@@ -474,14 +484,15 @@ class Tetris extends Board {
     #web_socket = undefined
 
 
-    constructor(table, seed, web_socket) {
+    constructor(table, selector, seed, web_socket) {
         super(table)
 
         this.#web_socket = web_socket
-        this.#hud = new TetrisHUD()
+        this.#hud = new TetrisHUD(selector)
         this.#hud.start()
 
-        this.#random = random(seed)
+        this.#random_pieces = random(seed)
+        this.#random_holes = random(seed)
         this.#newPiece()
         this.#drop_timer = performance.now()
 
@@ -561,51 +572,60 @@ class Tetris extends Board {
         this.#hud.setNextPieces(this.#next_pieces)
 
         if (!this.#placePiece()) {
-            this.#endGame()
+            this.endGame()
         }
     }
 
-    addGarbageLine() {
-        if (this.#game_over) return
+    garbageLine(lines) {
+        const hole = Math.floor(this.#random_holes() * Board.COLUMN_SIZE)
 
-        // Remove the active piece before moving the board.
-        this.#deletePiece()
+        for (let i = 0; i < lines; i++) {
+            if (this.#game_over) return
 
-        // Check whether shifting the board will push blocks off the top.
-        const topped_out = this.playfield[0].some(
-            cell => cell.block !== "Empty"
-        )
+            // Remove the active piece before moving the board.
+            this.#deletePiece()
 
-        // Move every row up by one.
-        this.playfield.shift()
+            // Check whether shifting the board will push blocks off the top.
+            const topped_out = this.playfield[0].some(
+                cell => cell.block !== "Empty"
+            )
 
-        // Choose a random column for the empty gap.
-        const hole = Math.floor(this.#random() * Board.COLUMN_SIZE)
+            if (topped_out) {
+                this.endGame()
+                break
+            }
 
-        // Create the garbage row.
-        const garbage_row = []
+            // Move every row up by one.
+            this.playfield.shift()
 
-        for (let col = 0; col < Board.COLUMN_SIZE; col++) {
-            if (col === hole) {
-                garbage_row.push(new Cell())
-            } else {
-                garbage_row.push(new Cell("Garbage"))
+            // Create the garbage row.
+            const garbage_row = []
+
+            for (let col = 0; col < Board.COLUMN_SIZE; col++) {
+                if (col === hole) {
+                    garbage_row.push(new Cell())
+                } else {
+                    garbage_row.push(new Cell("Garbage"))
+                }
+            }
+
+            // Add the garbage row at the bottom.
+            this.playfield.push(garbage_row)
+
+            this.#active_piece.top_left_position[0] = Math.max(0, this.#active_piece.top_left_position[0] - 1)
+
+            // Put the active piece back.
+            if (!this.#placePiece()) {
+                this.endGame()
+                 break
             }
         }
 
-        // Add the garbage row at the bottom.
-        this.playfield.push(garbage_row)
-
-        // Check whether the player has topped out.
-        if (topped_out) {
-            console.log("player lost")
-            return
-        }
-
-        // Put the active piece back.
-        if (!this.#placePiece()) {
-            console.log("player lost")
-        }
+        this.#web_socket.send(JSON.stringify({
+            move: "garbageLine",
+            lines,
+            board: this.#drawGhost() || this.serializeBoard()
+        }))
     }
 
     destroy() {
@@ -656,7 +676,7 @@ class Tetris extends Board {
                                 .map(piece => new Piece(piece))
                                 .filter(piece => piece.piece !== this.#next_pieces[this.#next_pieces.length -1]?.piece)
 
-            this.#next_pieces.push(pieces[Math.floor(this.#random() * pieces.length)])
+            this.#next_pieces.push(pieces[Math.floor(this.#random_pieces() * pieces.length)])
         }
     }
 
@@ -682,7 +702,7 @@ class Tetris extends Board {
             }
 
             if (!this.#placePiece()) {
-                this.#endGame()
+                this.endGame()
             }
         }
 
@@ -944,7 +964,7 @@ class Tetris extends Board {
         }
     }
 
-    #endGame() {
+    endGame() {
         this.#game_over = true
 
         this.#hud.stop()

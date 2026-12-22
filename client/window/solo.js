@@ -8,8 +8,8 @@ async function soloLoad() {
     socket.addEventListener("open", (event) => {
         socket.send(JSON.stringify({
             game: "solo",
-        }));
-    });
+        }))
+    })
 
     socket.addEventListener("message", (event) => {
         let message_json = undefined
@@ -24,7 +24,7 @@ async function soloLoad() {
         }
 
         if (tetris === undefined) {
-            tetris = new Tetris(document.querySelector(".playfield"), message_json.game_seed, socket)
+            tetris = new Tetris(document.querySelector("div.solo div.playfield"), "div.solo", message_json.game_seed, socket)
         } else {
             if (message_json.status !== 200) {
                 console.error(message_json.message)
@@ -32,7 +32,7 @@ async function soloLoad() {
                 return
             }
 
-            if (message_json.message === "Game over") {
+            if (message_json.game_over === true) {
                 console.log(message_json)
 
                 alert("popup")
@@ -41,7 +41,7 @@ async function soloLoad() {
                 return
             }
         }
-    });
+    })
 
     socket.addEventListener("close", () => {
         tetris = undefined
