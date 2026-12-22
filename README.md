@@ -80,7 +80,7 @@ The login page sends login or registration details to the server. On successful 
 
 The main menu requests the current user's information. The account and rankings pages request their data when opened and populate their HTML tables/lists.
 
-Settings are loaded from the locally cached settings object and submitted to the server when the settings page is unloaded. The custom theme colour is currently stored separately in `localStorage` as `custom_theme_color` in the supplied client implementation. (CHANGE THIS LATEEEEEEEEEEER PLS)
+Settings are loaded from the locally cached settings object and submitted to the server when the settings page is unloaded.
 
 ## Requirements
 
@@ -120,6 +120,8 @@ pnpm debug
 ```
 
 The debug script launches Electron with the default server setting, `localhost:3000`. Make sure the local server is running first.
+
+In addition the script `init-db.js` found on the server folder can be used to populate the servers database. This isn't necessary since the server can work with a empty database.
 
 ## Database architecture
 
