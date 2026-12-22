@@ -466,7 +466,7 @@ class Tetris extends Board {
     static COLUMN_SPAWN_INDEX = 4
     static PIECE_PREVIEW_SIZE = 5
     static RENDER_TIME = Math.round(1/60 * 1000)
-    static LINES_PER_LEVEL = 1
+    static LINES_PER_LEVEL = 10
     static INITIAL_DROP_DELTA = 700
 
     #interval_id = undefined
@@ -502,7 +502,6 @@ class Tetris extends Board {
         this.#drop_timer = performance.now()
 
         document.addEventListener("keydown", (event) => {
-            //console.log(event)
 
             if (event.code === "KeyZ") {
                 this.rotateRight()
@@ -571,7 +570,6 @@ class Tetris extends Board {
             "current_positions": [],
         }
 
-        // Refill the preview after taking the next piece.
         this.#fillNextPieces()
 
         this.#hud.setNextPieces(this.#next_pieces)
@@ -587,10 +585,8 @@ class Tetris extends Board {
         for (let i = 0; i < lines; i++) {
             if (this.#game_over) return
 
-            // Remove the active piece before moving the board.
             this.#deletePiece()
 
-            // Check whether shifting the board will push blocks off the top.
             const topped_out = this.playfield[0].some(
                 cell => cell.block !== "Empty"
             )
@@ -600,10 +596,8 @@ class Tetris extends Board {
                 break
             }
 
-            // Move every row up by one.
             this.playfield.shift()
 
-            // Create the garbage row.
             const garbage_row = []
 
             for (let col = 0; col < Board.COLUMN_SIZE; col++) {
@@ -614,12 +608,10 @@ class Tetris extends Board {
                 }
             }
 
-            // Add the garbage row at the bottom.
             this.playfield.push(garbage_row)
 
             this.#active_piece.top_left_position[0] = Math.max(0, this.#active_piece.top_left_position[0] - 1)
 
-            // Put the active piece back.
             if (!this.#placePiece()) {
                 this.endGame()
                  break
@@ -635,8 +627,7 @@ class Tetris extends Board {
 
     destroy() {
         this.#hud.stop()
-        // note doesnt work like this
-        // needs to be removed with removeEventListener with the function used
+
         document.addEventListener("keydown", undefined)
 
         clearInterval(this.#interval_id)
@@ -746,12 +737,10 @@ class Tetris extends Board {
                     return true
                 }
 
-                // Restore position before trying the next kick.
                 this.#active_piece.top_left_position[0] += y
                 this.#active_piece.top_left_position[1] -= x
             }
 
-            // All kicks failed: restore the original rotation.
             this.#active_piece.rotation_index = from_rotation
 
             this.#tryPlacePiece()
@@ -939,7 +928,6 @@ class Tetris extends Board {
         const scoring_table = [0, 100, 300, 500, 800]
         let points = scoring_table[rows_filled.length] ?? 0
         
-        //esta a multiplicar por 2 agora mas dps logo se vê
         if (rows_filled.length > 0 && this.#last_placement_cleared_line) {
             points *= 2
         }

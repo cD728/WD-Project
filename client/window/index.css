@@ -12,7 +12,7 @@ body {
 
 body {
     height: 100vh;
-    background: #050005;
+    background: var(--background-color, #800080);
     color: white;
     isolation: isolate;
 
@@ -40,8 +40,17 @@ div.cube-background {
     perspective: 900px;
 
     background:
-        radial-gradient(circle at center, rgba(130, 0, 130, 0.35), transparent 75%),
-        linear-gradient(135deg, #070007, #250025 50%, #050005);
+        radial-gradient(
+            circle at center,
+            color-mix(in srgb, var(--background-color, #800080) 85%, white),
+            var(--background-color, #800080) 75%
+        );
+        /*linear-gradient(
+            135deg,
+            color-mix(in srgb, var(--background-color, #800080) 65%, black),
+            var(--background-color, #800080),
+            color-mix(in srgb, var(--background-color, #800080) 65%, black)
+        );*/
 
     div.cube-background-grid {
         --cube-size: 170px;
@@ -95,32 +104,32 @@ div.cube-background {
                 backface-visibility: hidden;
             
                 &.front {
-                    background: linear-gradient(145deg, rgba(75, 0, 75), rgba(75, 0, 75));
+                    background: color-mix(in srgb, var(--background-color, #800080) 65%, black);
                     transform: translateZ(calc(var(--cube-size) / 2));
                 }
-            
+
                 &.back {
-                    background: #210021;
+                    background: color-mix(in srgb, var(--background-color, #800080) 50%, black);
                     transform: rotateY(180deg) translateZ(calc(var(--cube-size) / 2));
                 }
-            
+
                 &.right {
-                    background: linear-gradient(90deg, #8a008a, #160016);
+                    background: color-mix(in srgb, var(--background-color, #800080) 75%, black);
                     transform: rotateY(90deg) translateZ(calc(var(--cube-size) / 2));
                 }
-            
+
                 &.left {
-                    background: linear-gradient(270deg, #8a008a, #160016);
+                    background: color-mix(in srgb, var(--background-color, #800080) 75%, black);
                     transform: rotateY(-90deg) translateZ(calc(var(--cube-size) / 2));
                 }
-            
+
                 &.top {
-                    background: linear-gradient(180deg, #df22d4, #310031);
+                    background: color-mix(in srgb, var(--background-color, #800080) 85%, white);
                     transform: rotateX(90deg) translateZ(calc(var(--cube-size) / 2));
                 }
-            
+
                 &.bottom {
-                    background: linear-gradient(0deg, #620062, #080008);
+                    background: color-mix(in srgb, var(--background-color, #800080) 45%, black);
                     transform: rotateX(-90deg) translateZ(calc(var(--cube-size) / 2));
                 }
             }
@@ -826,6 +835,20 @@ div.settings {
             justify-content: center;
             align-items: center;
             gap: 50px;
+        }
+
+        #custom-color {
+            width: 65px;
+            height: 65px;
+            padding: 0;
+            border: 2px solid white;
+            border-radius: 50%;
+            overflow: hidden;
+            cursor: pointer;
+
+            &[hidden] {
+                display: none;
+            }
         }
 
         .volume-setting {

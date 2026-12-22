@@ -48,7 +48,7 @@ function verifyPassword(password_hash_configuration, password) {
 }
 
 function toB64NoPad(str) {
-    return str.toString('base64').replace(/={1,2}$/, '');
+    return str.toString('base64').replace(/={1,2}$/, '')
 }
 
 const HMAC_SECRET = Buffer.from(process.env.HMAC_SECRET || 'hmac_secret')
@@ -97,6 +97,10 @@ function verifyUserToken(token) {
     }
 
     const token_data = JSON.parse(Buffer.from(token_encoded, 'base64url').toString('utf8'))
+
+    //checking the time tokens
+
+    //console.log(Date.now(), token_data.token_expiration_date, token_data.refresh_expiration_date)
 
     if (Date.now() >= token_data.token_expiration_date || Date.now() >= token_data.refresh_expiration_date) {
         return {

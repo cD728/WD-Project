@@ -36,12 +36,6 @@ function createWindow() {
             contextIsolation: true
         },
         width: 1000, height: 700,
-        // titleBarStyle: 'hidden',
-        // titleBarOverlay: {
-        //      symbolColor: '#FFF',
-        //      color: '#2b252c',
-        //      height: 10
-        // }
     })
 
     window.loadFile('window/index.html')
@@ -64,4 +58,14 @@ app.on('window-all-closed', () => {
     if (process.platform !== 'darwin') {
         app.quit()
     }
+})
+
+ipcMain.handle("set-fullscreen", (event, fullscreen) => {
+    const win = BrowserWindow.fromWebContents(event.sender)
+
+    if (win) {
+        win.setFullScreen(Boolean(fullscreen))
+    }
+
+    return win ? win.isFullScreen() : false
 })
