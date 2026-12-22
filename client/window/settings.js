@@ -45,6 +45,7 @@ function main() {
 
     volume_form.onchange = (event) => {
         volume = event.target.value
+        music.volume = volume / 100
     }
 
     fullscreen_form.onchange = async (event) => {

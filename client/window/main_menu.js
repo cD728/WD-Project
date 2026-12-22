@@ -1,5 +1,7 @@
 const MAIN_MENU_SELECTOR = "div.main-menu"
 
+let music = undefined
+
 async function mainMenuLoad() {
     response_json = await electron.fetch("/api/me", {
         method: "GET",
@@ -26,6 +28,9 @@ async function mainMenuLoad() {
         user_button.textContent = response_json.username
         localStorage.setItem("username", response_json.username)
         localStorage.setItem("settings", JSON.stringify(response_json.settings))
+
+        music.volume = JSON.parse(localStorage.getItem("settings")).volume / 100
+        music.play()
     } else {
         await showPopup(response_json.message)
     }
@@ -41,6 +46,7 @@ async function main() {
     user_button = document.querySelector(`${MAIN_MENU_SELECTOR} button#user`)
     let setting_button = document.querySelector(`${MAIN_MENU_SELECTOR} button#settings`)
 
+    music = document.querySelector("audio")
 
     solo_button.addEventListener("click", () => {
         page.showPage("solo")

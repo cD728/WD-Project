@@ -8,6 +8,15 @@ function versusGameLoad() {
     versus_opponent_tetris = new Board(document.querySelector("div.versus-game div.opponent-game div.opponent-playfield"))
     versus_opponent_tetris.drawTable()
 
+    document.querySelector("div.versus-game #go-back").addEventListener("click", () => {
+        versus_tetris.endGame()
+        versus_tetris = undefined
+        versus_websocket.close()
+        versus_websocket = undefined
+
+        page.showPage("versus")
+    })
+
     versus_tetris = new Tetris(document.querySelector("div.versus-game div.playfield"), "div.versus-game", versus_seed, versus_seed_holes, versus_websocket)
 
     versus_websocket.addEventListener("message", async (event) => {
@@ -67,6 +76,6 @@ function versusGameLoad() {
 }
 
 function versusGameUnload() {
-    versus_websocket.close()
+    versus_websocket?.close()
     versus_tetris = undefined
 }
