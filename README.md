@@ -122,6 +122,7 @@ pnpm debug
 The debug script launches Electron with the default server setting, `localhost:3000`. Make sure the local server is running first.
 
 In addition the script `init-db.js` found on the server folder can be used to populate the servers database. This isn't necessary since the server can work with a empty database.
+With this script 6 accounts are created username1-6 all with the password "password".
 
 ## Database architecture
 
