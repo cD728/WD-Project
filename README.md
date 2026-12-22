@@ -122,15 +122,57 @@ pnpm debug
 
 The debug script launches Electron with the default server setting, `localhost:3000`. Make sure the local server is running first.
 
-## Server and database setup
+## Database architecture
+
+Before working on the implementation of our code, we thought about the way we are going to store the needed information of the server.
+The following image shows the collections we have in place and the relations between them. 
+
+![Database Architecture](./imgs/db_schema.webp)
+
+- users
+    This collection holds all the relevant information of the user and its settings.
+
+- rankings
+    This collection holds the ranks of any user who has played a game of solo, which represents the best score obtain in this mode, or versus, which represents the current elo of the user.
+
+- solo_matches
+  This collection holds all the solo matches that occurred on the server and some statistics of said match such as the score reached, number of lines done and level reached.
+
+- versus_matches
+  This collection holds all the relevant of the versus match, it holds the same information as the solo_matches collection for each player and the elo before the match and result.
+
+## Server setup 
+
 
 
 ## API usage
 
+The endpoints provided by the server that are needed to give the current functionality of the app are the following.
+
+- /api/login/
+  This endpoint handles the login of the user receiving the username and password through a POST request. After validating the credentials it generates a token for the user to use to access privileged endpoints.
+
+- /api/register/
+  This endpoint receives a POST request with a username and password, and if this user doesn't exist it stores the username and hash of the password on the database.
+
+- /api/me/
+  This endpoint returns the username and settings of the corresponding user token given.
+
+- /api/me/stats/
+  This endpoint gives the personal match statistics of the corresponding user token. 
+
+- /api/refresh/
+  This endpoint permits the user to refresh their token so that they can keep interacting with the server without being logout for inactivaty.
+
+- /api/me/settings/
+  This endpoint permits a user to save their settings to the database.
+
+- /api/rankings/
+  This endpoint returns the top 5 user of each game.
 
 ## Contributions
 
-| Duarte Lopes Gomes da Costa | o teu numerosinho de estudante pfv | Initial development of Tetris Game Logic | Development of Websocket Logic | Development of Server Logic | Development of Database | Development of Account Logic
+| Duarte Lopes Gomes da Costa | 2022220140 | Initial development of Tetris Game Logic | Development of Websocket Logic | Development of Server Logic | Development of Database | Development of Account Logic
 
 | Tiago Peralta Rodrigues | 2022209338 | Development of Tetris Game Logic | Development of project frontend | Development of Settings (except sound) | Development of README
 

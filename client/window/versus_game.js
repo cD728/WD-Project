@@ -51,7 +51,7 @@ function versusGameLoad() {
             const milliseconds = Math.floor(time_taken % 1000)
             const time_string = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}.${String(milliseconds).padStart(3, "0")}`
 
-            await showPopup(match_result, `Elo: ${elo + result}\n${result_string}: ${result < 0 ? result : "+" + result.toString()}\nTime:${time_string}`)
+            await showPopup(match_result, `Elo: ${elo + result}\n${result_string}: ${result < 0 ? result : "+" + result.toString()}\nTime: ${time_string}`)
 
             page.showPage('main_menu')
             return

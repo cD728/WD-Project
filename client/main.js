@@ -36,7 +36,7 @@ function createWindow() {
             contextIsolation: true
         },
         width: 1000, height: 700,
-        titleBarStyle: 'hidden',
+        //titleBarStyle: 'hidden',
         // titleBarOverlay: {
         //      symbolColor: '#FFF',
         //      color: '#2b252c',
