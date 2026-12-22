@@ -2,6 +2,7 @@
 
 WDTetris is a multiplayer-capable Tetris desktop game built with **Electron**, HTML, CSS and browser-side JavaScript. The client provides account access, solo games, versus lobbies, rankings, account statistics and settings. The Electron client communicates with a Node.js server over HTTP and WebSockets; the server is responsible for authentication, persistent user data and game coordination.
 
+![alt text](imgs/image.png)
 
 ## Contents
 
@@ -11,6 +12,8 @@ WDTetris is a multiplayer-capable Tetris desktop game built with **Electron**, H
 - [Requirements](#requirements)
 - [Running the application](#running-the-application)
 - [Server and database setup](#server-and-database-setup)
+- [Link to the live Node server hosted on the department's server]
+(#Link to the live Node server hosted on the department's server)
 - [API usage](#api-usage)
 - [WebSocket usage](#WebSocket-usage)
 - [Contributions](#contributions)
@@ -140,11 +143,15 @@ The following image shows the collections we have in place and the relations bet
 
 ## Server setup 
 
-In the server folder found on the root of the project, is all the code that was necessary to implement our application. In it there is code to handle HTTP requests to our API, code to handle WebSocket requests for real-time communication of the state of the game and code to check if the user state of Tetris is valid.
+The server folder, located in the root of the project, contains the code required to implement the server-side functionality of the application. This includes the code responsible for handling HTTP requests to the API, managing WebSocket connections for real-time communication during games, and validating the players' Tetris game states to prevent cheating.
+
+## Link to the live Node server hosted on the department's server
+
+web-dev-grupo15.dei.uc.pt:3000
 
 ## API usage
 
-The endpoints provided by the server that are needed to give the current functionality of the app are the following.
+The server provides the following endpoints to support the application's current functionality:
 
 - /api/login/
   This endpoint handles the login of the user receiving the username and password through a POST request. After validating the credentials it generates a token for the user to use to access privileged endpoints.
@@ -169,19 +176,20 @@ The endpoints provided by the server that are needed to give the current functio
 
 ## WebSocket usage
 
-In order to check in real-time that the user is not cheating and to be able to send the live stats of the opponent game we used WebSockets.
+In order to check in real-time that the user is not cheating and to be able to send the live state of the opponent game we used WebSockets.
 
-In the WebSockets code there is three states handling a solo match, handling the host of a versus match and handling the joiner of a versus match.
-Although the three states have similar functionality in checking if the users board is valid, the versus states also check for cleared lines in order to send garbage lines to the opponent.
-In addition to that the initialization of the states is different.
+In the WebSockets code there are three states:
+handling a solo match, handling the host of a versus match and handling the joiner of a versus match.
+
+Although the three states have similar functionality for validating the player's board, the versus states also check for cleared lines in order to send garbage lines to the opponent. Their initialization procedures and responsibilities also differ.
 
 The solo state simply initiates their internal Tetris board and sends to the user the relevant seed to generate the pieces from.
 
-While the versus states have a different responsibility. The host versus creates the lobby code and sends it to the user, in addition to that it writes to a global resource so that the joiner can check if the lobby code is valid and with the shared resource there also comes a wait for the two states to emit events to one another in order to give updates on their users board or state of the game.
+The host versus state has the additional responsibility of creating a lobby code and sending it to the host. It also stores the lobby information in a shared resource, allowing the joiner to check whether the lobby code is valid and join the match. Once both players are connected, the two states communicate with each other through events, allowing them to exchange updates about their respective boards and game states.
 
-When ending the game the states also work differently. The solo state simply when the games ends sends the user their game stats and stores it in the server.
+When ending the game the states also work differently. The solo state sends the user their game stats and stores it in the server when the games ends.
 
-While in the versus states the host server is the one that saves the stats to the database. In order to do this their is a certain communication that needs to happen with the joiner state in order to ensure that the server has the correct data on the joiner stats of the game.
+In a versus match, the host state is responsible for saving the match statistics to the database. To do this, additional communication between the host and joiner states is required to ensure that the host has the correct final statistics for both players before saving the results.
 
 ## Contributions
 
