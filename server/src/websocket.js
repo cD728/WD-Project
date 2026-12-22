@@ -516,8 +516,8 @@ function handleWebsocket (websocket, request, token_data, db) {
                     board: server_board
                 }))
 
-                if (tetris.total_lines > last_total_lines) {
-                    const lines = tetris.total_lines - last_total_lines
+                if (tetris.total_lines_without_garbage > last_total_lines) {
+                    const lines = tetris.total_lines_without_garbage - last_total_lines
 
                     event.emit("update", JSON.stringify({
                         send_garbage_lines: true,

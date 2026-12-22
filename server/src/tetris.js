@@ -322,7 +322,7 @@ class Tetris extends Board {
     #can_hold = true
     #level = 1
     #total_lines = 0
-
+    #total_lines_without_garbage = 0
 
     constructor(seed_pieces, seed_holes) {
         super()
@@ -650,23 +650,31 @@ class Tetris extends Board {
 
     #checkIfLinesDone() {
         let rows_filled = []
+        let garbage_lines = 0
 
         for (let row in this.playfield) {
             let filled_row = true
+            let garbage_line = false
 
             for (const block of this.playfield[row]) {
                 if (block.block === "Empty" || block.block === "Ghost") {
                     filled_row = false
                     break
+                } else if (block.block === "Garbage") {
+                    garbage_line = true
                 }
             }
 
             if (filled_row) {
                 rows_filled.push(row)
+
+                if (garbage_line) {
+                    garbage_lines++
+                }
             }
         }
 
-        this.#updateLevel(rows_filled.length)
+        this.#updateLevel(rows_filled.length, garbage_lines)
 
         for (const row_index of rows_filled) {
             this.playfield.splice(row_index, 1)
@@ -692,8 +700,9 @@ class Tetris extends Board {
         this.#last_placement_cleared_line = rows_filled.length > 0
     }
 
-    #updateLevel(lines_cleared) {
+    #updateLevel(lines_cleared, garbage_lines) {
         this.#total_lines += lines_cleared
+        this.#total_lines_without_garbage += lines_cleared - garbage_lines
 
         const new_level =
             Math.floor(this.#total_lines / this.LINES_PER_LEVEL) + 1
@@ -723,6 +732,10 @@ class Tetris extends Board {
 
     get total_lines() {
         return this.#total_lines
+    }
+
+    get total_lines_without_garbage() {
+        return this.#total_lines_without_garbage
     }
 }
 
