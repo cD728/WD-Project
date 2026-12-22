@@ -88,7 +88,74 @@ async function refreshToken() {
     }
 }
 
+const CUBE_BACKGROUND_CONFIG = {
+    columns: 16,
+    rows: 9,
+
+    minDuration: 4,
+    maxDuration: 9,
+
+    minDepth: 0,
+    maxDepth: 150,
+
+    minOpacity: 0.75,
+    maxOpacity: 1
+}
+
+function randomBetween(min, max) {
+    return Math.random() * (max - min) + min
+}
+
+function createBackgroundCube() {
+    const cube = document.createElement("div")
+    cube.className = "background-cube"
+
+    const duration = randomBetween(
+        CUBE_BACKGROUND_CONFIG.minDuration,
+        CUBE_BACKGROUND_CONFIG.maxDuration
+    )
+
+    cube.style.setProperty("--animation-duration", `${duration}s`)
+    cube.style.setProperty("--animation-delay", `${-randomBetween(0, duration)}s`)
+    cube.style.setProperty("--start-depth", `${randomBetween(CUBE_BACKGROUND_CONFIG.minDepth, CUBE_BACKGROUND_CONFIG.maxDepth)}px`)
+    cube.style.setProperty("--end-depth", `${randomBetween(CUBE_BACKGROUND_CONFIG.minDepth, CUBE_BACKGROUND_CONFIG.maxDepth)}px`)
+    cube.style.setProperty("--cube-opacity", randomBetween(CUBE_BACKGROUND_CONFIG.minOpacity, CUBE_BACKGROUND_CONFIG.maxOpacity))
+    cube.style.setProperty("--cube-rotate-x", `${randomBetween(-5, 5)}deg`)
+    cube.style.setProperty("--cube-rotate-y", `${randomBetween(-5, 5)}deg`)
+
+    cube.innerHTML = `
+        <span class="background-cube-face front"></span>
+        <span class="background-cube-face back"></span>
+        <span class="background-cube-face right"></span>
+        <span class="background-cube-face left"></span>
+        <span class="background-cube-face top"></span>
+        <span class="background-cube-face bottom"></span>
+    `
+
+    return cube
+}
+
+function generateCubeBackground() {
+    const grid = document.querySelector("#cube-background-grid")
+
+    if (!grid) return
+
+    grid.style.setProperty("--columns", CUBE_BACKGROUND_CONFIG.columns)
+    grid.style.setProperty("--rows", CUBE_BACKGROUND_CONFIG.rows)
+
+    const fragment = document.createDocumentFragment()
+    const totalCubes = CUBE_BACKGROUND_CONFIG.columns * CUBE_BACKGROUND_CONFIG.rows
+
+    for (let i = 0; i < totalCubes; i++) {
+        fragment.appendChild(createBackgroundCube())
+    }
+
+    grid.replaceChildren(fragment)
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
+    generateCubeBackground()
+
     page = new Page("body")
     page.addPage("login", "div.login")
     page.addPage("main_menu", "div.main-menu", mainMenuLoad)

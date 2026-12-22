@@ -336,10 +336,13 @@ class TetrisHUD {
 
     #nextElements = []
 
+    #heldPieceElement
+
     constructor() {
         this.#timeElement = document.querySelector("#time")
         this.#scoreElement = document.querySelector("#score")
         this.#levelElement = document.querySelector("#level")
+        this.#heldPieceElement = document.querySelector("#held-piece")
 
         for (let i = 0; i < 4; i++) {
             this.#nextElements.push(
@@ -374,6 +377,9 @@ class TetrisHUD {
 
         this.#timeElement.textContent = "00:00.000"
         this.#scoreElement.textContent = "0"
+        this.#levelElement.textContent = "1"
+
+        this.#heldPieceElement.replaceChildren()
     }
 
     #updateTime() {
@@ -394,7 +400,7 @@ class TetrisHUD {
     }
 
     setHeldPiece(piece) {
-        const element = document.querySelector("#held-piece")
+        const element = this.#heldPieceElement
         
         element.replaceChildren()
         
@@ -452,7 +458,7 @@ class Tetris extends Board {
     static COLUMN_SPAWN_INDEX = 4
     static PIECE_PREVIEW_SIZE = 5
     static RENDER_TIME = Math.round(1/60 * 1000)
-    static LINES_PER_LEVEL = 10
+    static LINES_PER_LEVEL = 1
     static INITIAL_DROP_DELTA = 700
 
     #interval_id = undefined
@@ -929,7 +935,7 @@ class Tetris extends Board {
         this.#total_lines += lines_cleared
 
         const new_level =
-            Math.floor(this.#total_lines / this.LINES_PER_LEVEL) + 1
+            Math.floor(this.#total_lines / Tetris.LINES_PER_LEVEL) + 1
 
         if (new_level > this.#level) {
             this.#level = new_level
@@ -937,7 +943,7 @@ class Tetris extends Board {
 
             this.#drop_delta = Math.max(
                 Tetris.RENDER_TIME * 4,
-                INITIAL_DROP_DELTA - (this.#level - 1) * 70
+                Tetris.INITIAL_DROP_DELTA - (this.#level - 1) * 70
             )
 
             console.log(`Level ${this.#level}`)
@@ -951,4 +957,31 @@ class Tetris extends Board {
 
         clearInterval(this.#interval_id)
     }
+
+    reset() {
+        this.#held_piece = undefined
+        this.#can_hold = true
+        this.#hud.reset()
+    }
+}
+
+//let tetris = undefined
+
+function tetris_load() {
+    tetris = new Tetris(document.querySelector(".playfield"), 123)
+
+    const back_button = document.querySelector(".tetris #go-back")
+
+    back_button.onclick = () => {
+        page.showPage("main_menu")
+    }
+
+    document.querySelector("#garbage-button").onclick = () => {
+        tetris.addGarbageLine()
+    }
+
+}
+
+function tetris_unload() {
+    tetris.destroy()
 }

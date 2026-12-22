@@ -3,13 +3,17 @@ let tetris = undefined
 
 async function soloLoad() {
     const hostname = await electron.getServer()
-    socket = new WebSocket(`ws://${hostname}/?token=${localStorage.getItem('user_token')}`);
+    socket = new WebSocket(`ws://${hostname}/?token=${localStorage.getItem('user_token')}`)
 
     socket.addEventListener("open", (event) => {
         socket.send(JSON.stringify({
             game: "solo",
-        }));
-    });
+        }))
+    })
+
+    document.querySelector(".solo #go-back").addEventListener("click", () => {
+        page.showPage("main_menu")
+    })
 
     socket.addEventListener("message", (event) => {
         let message_json = undefined
@@ -41,7 +45,7 @@ async function soloLoad() {
                 return
             }
         }
-    });
+    })
 
     socket.addEventListener("close", () => {
         tetris = undefined
